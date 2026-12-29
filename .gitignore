@@ -1,0 +1,28 @@
+# Python cache and local environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Solstice guest media and per-VM runtime state do not belong in source control
+*.qcow2
+*.hda
+*.HDA
+*.tap
+*.img
+mfiop-2507.rom*
+panel-b10.rom*
+mfiop-2507.nvram
+panel-2507.mem
+launcher-logs/
+chassis.toml.bak-*
+settings.json
+
+# TTerm stores private connection settings/credentials in SQLite
+tterm.db
+tterm.db.backup-*
+ttrepo.db
+
+# Operating-system noise
+.DS_Store
+Thumbs.db

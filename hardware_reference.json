@@ -1,0 +1,553 @@
+{
+  "schema_version": 1,
+  "source": "Contributor-supplied historical hardware tables; linked Midland Information Systems product references; values not independently verified.",
+  "notes": [
+    "Early AS/400 systems used IBM's custom CISC IMPI architecture; subsequent generations used POWER-based RISC processors including RS64.",
+    "The supplied notes identify at least two IMPI generations, including a 1991 generation with a 45 ns worst-case cycle. The single clock entry is not a specification for every CISC model.",
+    "POWER4, POWER5 and POWER5+ have two cores per chip; cited multi-chip modules contain two or four chips.",
+    "CPW ranges apply to grouped configurations, not individual model ratings. CPU groups are software pricing groups. Historical listings do not imply Solstice or IBM i compatibility.",
+    "Historical B-series figures summarize IBM announcement letters and the CISC System Builder as cited in Solstice docs/cisc-b-models.md. Solstice's B10 supports up to 255 MB and is covered separately in the launcher AS/400 hardware guide."
+  ],
+  "tables": [
+    {
+      "name": "CPU Generations",
+      "headers": [
+        "CPU",
+        "Year",
+        "Clock speed",
+        "Platform",
+        "Server models"
+      ],
+      "rows": [
+        [
+          "IMPI",
+          "1988",
+          "> 22 MHz",
+          "AS/400",
+          "Bxx, Cxx, Dxx, Exx, Fxx, Pxx, 100, 135, 140, 2xx, 3xx"
+        ],
+        [
+          "Cobra (A10)",
+          "1995",
+          "55 or 75 MHz",
+          "AS/400",
+          "4xx, 5xx"
+        ],
+        [
+          "Muskie (A25/A30)",
+          "1996",
+          "125 or 154 MHz",
+          "AS/400",
+          "53x"
+        ],
+        [
+          "Apache / RS64 (A35)",
+          "1997",
+          "125 MHz",
+          "AS/400",
+          "6xx, 150"
+        ],
+        [
+          "NorthStar (RS64 II)",
+          "1998",
+          "200, 255 or 262 MHz",
+          "AS/400",
+          "170, 250, 7xx, 650, S40, SB1"
+        ],
+        [
+          "Pulsar (RS64 III)",
+          "1999",
+          "450 MHz",
+          "iSeries / System i",
+          "270, 820"
+        ],
+        [
+          "IStar (RS64 III upgraded)",
+          "2000",
+          "400, 500, 540 or 600 MHz",
+          "iSeries / System i",
+          "820, 830, 840, SB2, SB3"
+        ],
+        [
+          "SStar (RS64 IV)",
+          "2000",
+          "540, 600 or 750 MHz",
+          "iSeries / System i",
+          "270, 800, 810, 820, 830, 840"
+        ],
+        [
+          "POWER4",
+          "2001",
+          "1.1 or 1.3 GHz",
+          "iSeries / System i",
+          "890"
+        ],
+        [
+          "POWER4+",
+          "2003",
+          "1.9 GHz",
+          "iSeries / System i",
+          "825, 870"
+        ],
+        [
+          "POWER5",
+          "2004",
+          "1.5 or 1.9 GHz",
+          "iSeries / System i",
+          "i5-520, i5-550, i5-570, i5-595"
+        ],
+        [
+          "POWER5+",
+          "2005",
+          "1.5–2.3 GHz",
+          "iSeries / System i",
+          "i5-520, i5-550, i5-515, i5-525, i5-570"
+        ],
+        [
+          "POWER6",
+          "2007",
+          "3.5–4.7 GHz",
+          "iSeries / System i",
+          "BladeCenter JS12, JS22; i5-570 (MMA); M50, M25, M15"
+        ],
+        [
+          "POWER6+",
+          "since 2009",
+          "3.6–5.0 GHz",
+          "iSeries / System i",
+          "BladeCenter JS12, JS22, JS23, JS43; Power 520, 550, 560, 570, 575, 595"
+        ],
+        [
+          "POWER7",
+          "2010",
+          "3.3–4.2 GHz",
+          "Power Systems",
+          "BladeCenter PS700, PS701, PS702; PureSystems p260, p460, p24L; PowerLinux 7R1, 7R2; Power 710–795"
+        ],
+        [
+          "POWER7+",
+          "2012",
+          "3.7–4.4 GHz",
+          "Power Systems",
+          "BladeCenter PS703, PS704; PureSystems p260, p460, p24L; PowerLinux 7R1, 7R2; Power 710–795"
+        ],
+        [
+          "POWER8",
+          "2014",
+          "2.5–5.0 GHz",
+          "Power Systems",
+          "Power S812L, S814, S822, S822L, S824, S824L, S812LC, S821LC, S822LC; Power E850, E870, E880"
+        ],
+        [
+          "POWER9",
+          "2017",
+          "4 GHz",
+          "Power Systems",
+          "Power AC922, L922, S914, S922, S924, H922, H924, E950, E980"
+        ],
+        [
+          "POWER10",
+          "2021",
+          "3.5–4.0 GHz",
+          "Power Systems",
+          "S1012, S1014, S1022, S1022s, S1024, E1050, E1080"
+        ],
+        [
+          "POWER11",
+          "2025",
+          "3.0–4.4 GHz",
+          "Power Systems",
+          "S1112, S1122, S1124, E1150, E1180"
+        ]
+      ]
+    },
+    {
+      "name": "Server Models",
+      "headers": [
+        "Model",
+        "Year",
+        "CPU group",
+        "Base CPW"
+      ],
+      "rows": [
+        [
+          "B10, B20, B30, B35, B40, B45, B50, B60, B70",
+          "1988, 1989",
+          "P10, P20",
+          "2.9 – 20"
+        ],
+        [
+          "C04, C06, C10, C20, C25",
+          "1990",
+          "P10",
+          "3.1 – 6.1"
+        ],
+        [
+          "D02, D04, D06, D10, D20, D25, D35, D45, D50, D60, D70, D80",
+          "1991",
+          "P10, P20, P30",
+          "3.8 – 56.6"
+        ],
+        [
+          "E02, E04, E06, E10, E20, E25, E35, E45, E50, E60, E70, E80, E90, E95",
+          "1992",
+          "P10, P20, P30, P40",
+          "4.5 – 116.6"
+        ],
+        [
+          "F02, F04, F06, F10, F20, F25, F35, F45, F50, F60, F70, F80, F90, F95, F97",
+          "1993",
+          "P05, P10, P20, P30, P40",
+          "5.5 – 177.4"
+        ],
+        [
+          "P01, P02, P03",
+          "1993–1995",
+          "P05",
+          "7.3 – 16.8"
+        ],
+        [
+          "150",
+          "1996",
+          "P05",
+          "10.9 – 35.0"
+        ],
+        [
+          "S10, S20, S30, S40",
+          "1997",
+          "P05, P10, P20, P30, P40, P50",
+          "45.4 – 4550"
+        ],
+        [
+          "SB1, SB2, SB3",
+          "1997, 2000",
+          "P30, P40",
+          "1794 – 16500"
+        ],
+        [
+          "10S, 100, 135, 140",
+          "1993–1995",
+          "P05, P10, P20",
+          "17.1 – 65.6"
+        ],
+        [
+          "170",
+          "1998",
+          "P05, P10, P20",
+          "30 – 1090"
+        ],
+        [
+          "200, 20S, 236",
+          "1994",
+          "P05, P10",
+          "7.3 – 17.1"
+        ],
+        [
+          "250",
+          "2000",
+          "P05",
+          "50 – 75"
+        ],
+        [
+          "270",
+          "2000",
+          "P05, P10, P20",
+          "50 – 2350"
+        ],
+        [
+          "300, 30S, 310",
+          "1994",
+          "P10, P20, P30, P40",
+          "11.6 – 177.4"
+        ],
+        [
+          "400, 40S, 436",
+          "1995",
+          "P05, P10",
+          "13.8 – 91.0"
+        ],
+        [
+          "500, 50S, 510, 530, 53S",
+          "1995",
+          "P10, P20, P30, P40",
+          "18.7 – 650"
+        ],
+        [
+          "600, 620, 640, 650",
+          "1997",
+          "P05, P10, P20, P30, P40, P50",
+          "22.7 – 4550"
+        ],
+        [
+          "720",
+          "1999",
+          "P10, P20, P30",
+          "240 – 1600"
+        ],
+        [
+          "730",
+          "1999",
+          "P20, P30, P40",
+          "560 – 2890"
+        ],
+        [
+          "740",
+          "1999",
+          "P40, P50",
+          "3660 – 4550"
+        ],
+        [
+          "800",
+          "2003",
+          "P05, P10",
+          "300 – 950"
+        ],
+        [
+          "810",
+          "2003",
+          "P10, P20",
+          "750 – 2700"
+        ],
+        [
+          "820",
+          "2000, 2001",
+          "P05, P10, P20, P30, P40",
+          "100 – 3700"
+        ],
+        [
+          "825",
+          "2003",
+          "P30",
+          "3600 – 6600"
+        ],
+        [
+          "830",
+          "2000, 2002",
+          "P20, P30, P40, P50",
+          "1850 – 7350"
+        ],
+        [
+          "840",
+          "2000–2002",
+          "P40, P50",
+          "10000 – 20200"
+        ],
+        [
+          "870",
+          "2002",
+          "P40, P50",
+          "7700 – 20000"
+        ],
+        [
+          "890",
+          "2002",
+          "P50, P60",
+          "20000 – 37400"
+        ],
+        [
+          "520",
+          "2004–2006",
+          "P05, P10, P20",
+          "500 – 7100"
+        ],
+        [
+          "550",
+          "2004–2006",
+          "P20",
+          "3300 – 14000"
+        ],
+        [
+          "570",
+          "2004–2006",
+          "P30, P40",
+          "3300 – 58500"
+        ],
+        [
+          "595",
+          "2004–2006",
+          "P50, P60",
+          "24500 – 216000"
+        ],
+        [
+          "515",
+          "2007",
+          "P05",
+          "3800 – 7100"
+        ],
+        [
+          "525",
+          "2007",
+          "P10",
+          "3800 – 7100"
+        ],
+        [
+          "570",
+          "2007",
+          "P40",
+          "16700 – 58500"
+        ],
+        [
+          "MMA (9406)",
+          "2007",
+          "P30",
+          "5500 – 76900"
+        ],
+        [
+          "M15",
+          "2008",
+          "P05",
+          "4300"
+        ],
+        [
+          "M25",
+          "2008",
+          "P10",
+          "4300 – 8300"
+        ],
+        [
+          "M50",
+          "2008",
+          "P20",
+          "4800 – 18000"
+        ],
+        [
+          "MMA",
+          "2008",
+          "P30",
+          "8150 – 76900"
+        ],
+        [
+          "JS12",
+          "2008",
+          "P05",
+          "7100"
+        ],
+        [
+          "JS22",
+          "2008",
+          "P10",
+          "13800"
+        ],
+        [
+          "JS23",
+          "2008",
+          "–",
+          "–"
+        ],
+        [
+          "JS43",
+          "2008",
+          "–",
+          "–"
+        ],
+        [
+          "570 (9117)",
+          "2008",
+          "P30",
+          "104800"
+        ],
+        [
+          "595 (9119)",
+          "2008",
+          "P60",
+          "294700"
+        ]
+      ]
+    },
+    {
+      "name": "Historical AS/400 B-series",
+      "headers": [
+        "System",
+        "Processor feature",
+        "Historical main storage",
+        "Configuration notes"
+      ],
+      "rows": [
+        [
+          "9404 B10",
+          "2508",
+          "4 MB standard, up to 16 MB later",
+          "Two 315 MB disks standard. The 2507 handled disk, tape and communications. IBM offered 6140 twinax or ASCII workstation control."
+        ],
+        [
+          "9404 B20",
+          "2509",
+          "4 MB standard, up to 28 MB later",
+          "Larger deskside model. A later #7100 expansion unit offered additional drives and card slots."
+        ],
+        [
+          "9406 B30 / B35",
+          "B35: 2512",
+          "4–36 MB / 8–40 MB",
+          "Single system I/O bus. The later B35 increased main storage and communications capacity."
+        ],
+        [
+          "9406 B40 / B45",
+          "B45: 2513",
+          "8–40 MB",
+          "Single system I/O bus and up to 24 card slots."
+        ],
+        [
+          "9406 B50",
+          "2502",
+          "16–48 MB",
+          "Two system I/O buses."
+        ],
+        [
+          "9406 B60",
+          "2503",
+          "32–96 MB",
+          "Three system I/O buses."
+        ],
+        [
+          "9406 B70",
+          "2518",
+          "32–192 MB",
+          "Later B-series model with four to five system I/O buses."
+        ]
+      ]
+    }
+  ],
+  "links": [
+    [
+      "AS/400",
+      "https://www.midlandinfosys.com/ibm-power/ibm-as400"
+    ],
+    [
+      "iSeries",
+      "https://www.midlandinfosys.com/iseries-systems/ibm-iseries-systems"
+    ],
+    [
+      "power5",
+      "https://www.midlandinfosys.com/ibm-power/power5"
+    ],
+    [
+      "power6",
+      "https://www.midlandinfosys.com/ibm-power/power6"
+    ],
+    [
+      "ibm-power7",
+      "https://www.midlandinfosys.com/ibm-power/ibm-power7"
+    ],
+    [
+      "power8",
+      "https://www.midlandinfosys.com/ibm-power/power8"
+    ],
+    [
+      "power9",
+      "https://www.midlandinfosys.com/ibm-power/power9"
+    ],
+    [
+      "power10",
+      "https://www.midlandinfosys.com/ibm-power/power10"
+    ],
+    [
+      "power11",
+      "https://www.midlandinfosys.com/ibm-power/power11"
+    ],
+    [
+      "Historical B-series (Solstice source notes)",
+      "https://github.com/solstice-project/solstice/blob/v0.6.1/docs/cisc-b-models.md"
+    ]
+  ]
+}

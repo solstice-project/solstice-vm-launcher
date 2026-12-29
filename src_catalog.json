@@ -1,0 +1,2883 @@
+{
+  "schema_version": 1,
+  "description": "Original concise historical SRC summaries and factual reference-code identifiers; scope indicates documented applicability, not exclusivity. No private almanac data included.",
+  "entries": [
+    {
+      "code": "A6005001",
+      "meaning": "The system is unable to communicate with a workstation controller during console selection.",
+      "action": "Check console attachment and workstation-controller compatibility. In Solstice, inspect the chassis and IPL trace before changing the hardware.",
+      "source": "Launcher guide: DST console-controller attention",
+      "kind": "summary",
+      "note": "Original launcher quick guide; release applicability not established."
+    },
+    {
+      "code": "A6005004",
+      "meaning": "A console is not available during disk preparation.",
+      "action": "Check that the console is connected and ready before continuing.",
+      "source": "Launcher guide: DST console attention",
+      "kind": "summary",
+      "note": "Original launcher quick guide; release applicability not established."
+    },
+    {
+      "code": "A6005007",
+      "meaning": "Console-related service operation could not complete.",
+      "action": "Check the console configuration and service-function context.",
+      "source": "Launcher guide: DST console attention",
+      "kind": "summary",
+      "note": "Original launcher quick guide; release applicability not established."
+    },
+    {
+      "code": "A9002000",
+      "meaning": "OS/400 IPL attention; the console may not be configured or available.",
+      "action": "Check the workstation hardware and console configuration; review preceding IPL messages.",
+      "source": "Launcher guide: OS/400 IPL attention",
+      "kind": "summary",
+      "note": "Original launcher quick guide; release applicability not established."
+    },
+    {
+      "code": "A6XX6001",
+      "meaning": "Alternate-device IPL is waiting for a stand-alone utility selection.",
+      "action": "Consult the installation procedure for the intended release. LIC installation can erase the load source; do not select it merely to clear the SRC.",
+      "source": "Launcher guide: alternate IPL attention",
+      "kind": "summary",
+      "note": "Original launcher quick guide; release applicability not established."
+    },
+    {
+      "code": "A6XX6004",
+      "meaning": "LIC restore/install encountered a disk that is not in the expected load-source format.",
+      "action": "Verify the intended disk and installation procedure. Formatting or installation can destroy data.",
+      "source": "Launcher guide: alternate IPL attention",
+      "kind": "summary",
+      "note": "Original launcher quick guide; release applicability not established."
+    },
+    {
+      "code": "A6XX6042",
+      "meaning": "The tape device is not ready; the third and fourth characters carry a reason qualifier.",
+      "action": "Check that the intended tape is mounted and ready.",
+      "source": "Launcher guide: alternate IPL attention",
+      "kind": "summary",
+      "note": "Original launcher quick guide; release applicability not established."
+    },
+    {
+      "code": "A6XX6051",
+      "meaning": "The installation is requesting model-specific Licensed Internal Code media.",
+      "action": "Locate the correct model-unique LIC volume for the machine and release.",
+      "source": "Launcher guide: alternate IPL attention",
+      "kind": "summary",
+      "note": "Original launcher quick guide; release applicability not established."
+    },
+    {
+      "code": "B9003015",
+      "meaning": "OS/400 installation terminated unsuccessfully.",
+      "action": "Inspect preceding console messages and the installation job log for the specific cause.",
+      "source": "Launcher guide: OS/400 installation failure",
+      "kind": "summary",
+      "note": "Original launcher quick guide; release applicability not established."
+    },
+    {
+      "code": "C6004003",
+      "meaning": "IPL initialization of the IPL/termination data area and associated node-address pointer.",
+      "action": "",
+      "source": "Launcher guide: IPL progress",
+      "kind": "summary",
+      "note": "Original launcher quick guide; release applicability not established."
+    },
+    {
+      "code": "C6004004",
+      "meaning": "IPL is checking and updating the main-storage-dump SID.",
+      "action": "",
+      "source": "Launcher guide: IPL progress",
+      "kind": "summary",
+      "note": "Original launcher quick guide; release applicability not established."
+    },
+    {
+      "code": "C6004014",
+      "meaning": "An IPL initialization step involving RAS handoff or resource-management locking, depending on release.",
+      "action": "",
+      "source": "Launcher guide: IPL progress",
+      "kind": "summary",
+      "note": "Original launcher quick guide; release applicability not established."
+    },
+    {
+      "code": "C6XX4106",
+      "meaning": "Bus-manager IPL of the load-source device on bus 0 is in progress.",
+      "action": "",
+      "source": "Launcher guide: IPL progress family",
+      "kind": "summary",
+      "note": "Original launcher quick guide; release applicability not established."
+    },
+    {
+      "code": "C6004050",
+      "meaning": "Storage-management recovery is in progress.",
+      "action": "",
+      "source": "Launcher guide: IPL progress",
+      "kind": "summary",
+      "note": "Original launcher quick guide; release applicability not established."
+    },
+    {
+      "code": "C6XX4205",
+      "meaning": "Mirrored-storage synchronization is in progress; the qualifier can indicate progress.",
+      "action": "",
+      "source": "Launcher guide: IPL progress",
+      "kind": "summary",
+      "note": "Original launcher quick guide; release applicability not established."
+    },
+    {
+      "code": "A6XX6001",
+      "meaning": "The alternate IPL utility is waiting for a function selection.",
+      "action": "Verify the intended operation. Function 23 restores LIC while retaining customer data; function 24 erases the load-source data. Consult the manual before proceeding.",
+      "source": "IBM SY31-9051-2, Service Guide – 9404 (January 1990), Appendix C",
+      "locator": "C-1–C-2",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "documented",
+      "note": "Original summary of the 9404 service procedure; not a guarantee for later releases."
+    },
+    {
+      "code": "A6XX6002",
+      "meaning": "An installation was requested but the load-source disk already contains data.",
+      "action": "Do not continue unless destruction of system data is intended; consult the restoration versus installation choices.",
+      "source": "IBM SY31-9051-2, Service Guide – 9404 (January 1990), Appendix C",
+      "locator": "C-3",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "documented",
+      "note": "Original summary of the 9404 service procedure; not a guarantee for later releases."
+    },
+    {
+      "code": "A6XX6003",
+      "meaning": "The disk at the load-source position contains data in an unsuitable format.",
+      "action": "Verify disk identity and preserve existing images before considering an installation that erases data.",
+      "source": "IBM SY31-9051-2, Service Guide – 9404 (January 1990), Appendix C",
+      "locator": "C-4",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "documented",
+      "note": "Original summary of the 9404 service procedure; not a guarantee for later releases."
+    },
+    {
+      "code": "A6XX6004",
+      "meaning": "The disk at the load-source position has no usable LIC in the expected format.",
+      "action": "Verify the load-source disk. Installation can destroy all accessible system data.",
+      "source": "IBM SY31-9051-2, Service Guide – 9404 (January 1990), Appendix C",
+      "locator": "C-4",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "documented",
+      "note": "Original summary of the 9404 service procedure; not a guarantee for later releases."
+    },
+    {
+      "code": "A6XX6005",
+      "meaning": "The load-source disk cannot be found.",
+      "action": "Verify that the intended load-source unit is present and recognized.",
+      "source": "IBM SY31-9051-2, Service Guide – 9404 (January 1990), Appendix C",
+      "locator": "C-5",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "documented",
+      "note": "Original summary of the 9404 service procedure; not a guarantee for later releases."
+    },
+    {
+      "code": "A6XX6006",
+      "meaning": "The tape LIC level is incompatible with the LIC on the disk.",
+      "action": "Check the release and correct installation or restoration media; do not force the restore.",
+      "source": "IBM SY31-9051-2, Service Guide – 9404 (January 1990), Appendix C",
+      "locator": "C-5",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "documented",
+      "note": "Original summary of the 9404 service procedure; not a guarantee for later releases."
+    },
+    {
+      "code": "A6XX6042",
+      "meaning": "The cartridge drive is not ready; media may be absent, unloaded or the slot open.",
+      "action": "Ensure the correct cartridge is mounted and ready.",
+      "source": "IBM SY31-9051-2, Service Guide – 9404 (January 1990), Appendix C",
+      "locator": "C-8",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "documented",
+      "note": "Original summary of the 9404 service procedure; not a guarantee for later releases."
+    },
+    {
+      "code": "A6XX6043",
+      "meaning": "The cartridge failed to load correctly.",
+      "action": "Check the tape and drive readiness; reload only if safe.",
+      "source": "IBM SY31-9051-2, Service Guide – 9404 (January 1990), Appendix C",
+      "locator": "C-8",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "documented",
+      "note": "Original summary of the 9404 service procedure; not a guarantee for later releases."
+    },
+    {
+      "code": "A6XX6048",
+      "meaning": "The utility is waiting for another tape volume; characters 3–4 identify the requested volume.",
+      "action": "Mount the specified volume of the same installation or restoration set.",
+      "source": "IBM SY31-9051-2, Service Guide – 9404 (January 1990), Appendix C",
+      "locator": "C-9",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "documented",
+      "note": "Original summary of the 9404 service procedure; not a guarantee for later releases."
+    },
+    {
+      "code": "A6XX6049",
+      "meaning": "The newly mounted volume is not the requested one; characters 3–4 identify the required volume.",
+      "action": "Check the volume identity and mount the requested volume.",
+      "source": "IBM SY31-9051-2, Service Guide – 9404 (January 1990), Appendix C",
+      "locator": "C-10",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "documented",
+      "note": "Original summary of the 9404 service procedure; not a guarantee for later releases."
+    },
+    {
+      "code": "A6XX6051",
+      "meaning": "The utility needs the machine-specific LIC cartridge.",
+      "action": "Mount the correct model-unique LIC volume for this system and release.",
+      "source": "IBM SY31-9051-2, Service Guide – 9404 (January 1990), Appendix C",
+      "locator": "C-10",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "documented",
+      "note": "Original summary of the 9404 service procedure; not a guarantee for later releases."
+    },
+    {
+      "code": "A6XX6052",
+      "meaning": "The mounted cartridge is not the requested machine-specific LIC media.",
+      "action": "Check the tape identity and use the correct model-unique LIC volume.",
+      "source": "IBM SY31-9051-2, Service Guide – 9404 (January 1990), Appendix C",
+      "locator": "C-11",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "documented",
+      "note": "Original summary of the 9404 service procedure; not a guarantee for later releases."
+    },
+    {
+      "codes": [
+        "X6XX0101",
+        "X6XX0102",
+        "X6XX0103",
+        "X6XX0104",
+        "X6XX0105",
+        "X6XX0106",
+        "X6XX0107",
+        "X6XX0108"
+      ],
+      "classes": "ABCD",
+      "meaning": "A system-software routine reported a failure.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 187 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX0150"
+      ],
+      "classes": "ABCD",
+      "meaning": "A system-software status indication; the precise phase requires the original reference.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 188 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX0202",
+        "X6XX0204",
+        "X6XX0209",
+        "X6XX0215",
+        "X6XX0219",
+        "X6XX0222",
+        "X6XX0227"
+      ],
+      "classes": "ABCD",
+      "meaning": "The system reported a condition requiring software recovery.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 188 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX0208",
+        "X6XX0223",
+        "X6XX0224"
+      ],
+      "classes": "ABCD",
+      "meaning": "A system-software routine reported a failure.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 188 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX0235"
+      ],
+      "classes": "ABCD",
+      "meaning": "The system reported a condition requiring software recovery.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 189 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX0236",
+        "X6XX0237",
+        "X6XX0241",
+        "X6XX0242",
+        "X6XX0243",
+        "X6XX0245"
+      ],
+      "classes": "ABCD",
+      "meaning": "A system-software routine reported a failure.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 189 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX0246"
+      ],
+      "classes": "ABCD",
+      "meaning": "A fault was reported in I/O controller processing.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 189 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX0249",
+        "X6XX0250",
+        "X6XX0297",
+        "X6XX0299",
+        "X6XX0301",
+        "X6XX0302",
+        "X6XX0304",
+        "X6XX0305",
+        "X6XX0308",
+        "X6XX0309"
+      ],
+      "classes": "ABCD",
+      "meaning": "A system-software routine reported a failure.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 190 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX0298"
+      ],
+      "classes": "ABCD",
+      "meaning": "A system-software status indication; the precise phase requires the original reference.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 190 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX0310",
+        "X6XX0312",
+        "X6XX0401",
+        "X6XX0402",
+        "X6XX0403",
+        "X6XX0405",
+        "X6XX0406",
+        "X6XX0407",
+        "X6XX0408",
+        "X6XX0409",
+        "X6XX0410",
+        "X6XX0411",
+        "X6XX0412",
+        "X6XX0413"
+      ],
+      "classes": "ABCD",
+      "meaning": "A system-software routine reported a failure.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 191 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX0415",
+        "X6XX0416",
+        "X6XX0417",
+        "X6XX0418",
+        "X6XX0419",
+        "X6XX0420",
+        "X6XX0421",
+        "X6XX0422",
+        "X6XX0423",
+        "X6XX0424",
+        "X6XX0425",
+        "X6XX0427",
+        "X6XX0428",
+        "X6XX0429",
+        "X6XX0430"
+      ],
+      "classes": "ABCD",
+      "meaning": "A system-software routine reported a failure.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 192 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX0431",
+        "X6XX0433",
+        "X6XX0434",
+        "X6XX0436",
+        "X6XX0438",
+        "X6XX0439",
+        "X6XX0440",
+        "X6XX0441",
+        "X6XX0443",
+        "X6XX0444",
+        "X6XX0445",
+        "X6XX0446"
+      ],
+      "classes": "ABCD",
+      "meaning": "A system-software routine reported a failure.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 193 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX0432"
+      ],
+      "classes": "ABCD",
+      "meaning": "A fault was reported in I/O controller processing.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 193 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX0447",
+        "X6XX0448",
+        "X6XX0449",
+        "X6XX0504",
+        "X6XX0506",
+        "X6XX0607"
+      ],
+      "classes": "ABCD",
+      "meaning": "A system-software routine reported a failure.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 194 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX0451",
+        "X6XX0485",
+        "X6XX0487"
+      ],
+      "classes": "ABCD",
+      "meaning": "A system-software status indication; the precise phase requires the original reference.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 194 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX0481",
+        "X6XX0482"
+      ],
+      "classes": "ABCD",
+      "meaning": "A problem occurred during system termination.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 194 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX0611",
+        "X6XX0615",
+        "X6XX0616",
+        "X6XX0617",
+        "X6XX0620",
+        "X6XX1210",
+        "X6XX1215",
+        "X6XX1217",
+        "X6XX1219",
+        "X6XX1604",
+        "X6XX1719"
+      ],
+      "classes": "ABCD",
+      "meaning": "A system-software routine reported a failure.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 195 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX4001",
+        "X6XX4002",
+        "X6XX4003",
+        "X6XX4004"
+      ],
+      "classes": "ABCD",
+      "meaning": "A system-software status indication; the precise phase requires the original reference.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 195 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX4006",
+        "X6XX4007",
+        "X6XX4008",
+        "X6XX4010",
+        "X6XX4011",
+        "X6XX4012",
+        "X6XX4014",
+        "X6XX4021",
+        "X6XX4022",
+        "X6XX4023",
+        "X6XX4024",
+        "X6XX4025",
+        "X6XX4026"
+      ],
+      "classes": "ABCD",
+      "meaning": "A system-software status indication; the precise phase requires the original reference.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 196 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX4027",
+        "X6XX4028",
+        "X6XX4029",
+        "X6XX4030",
+        "X6XX4031",
+        "X6XX4032",
+        "X6XX4036",
+        "X6XX4101",
+        "X6XX4102",
+        "X6XX4103",
+        "X6XX4104",
+        "X6XX4105",
+        "X6XX4106",
+        "X6XX4107",
+        "X6XX4108"
+      ],
+      "classes": "ABCD",
+      "meaning": "A system-software status indication; the precise phase requires the original reference.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 197 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX410A",
+        "X6XX4111",
+        "X6XX4112",
+        "X6XX4113",
+        "X6XX4114",
+        "X6XX4115",
+        "X6XX4117",
+        "X6XX4118",
+        "X6XX4119",
+        "X6XX411A",
+        "X6XX4121",
+        "X6XX4122",
+        "X6XX4123",
+        "X6XX4124"
+      ],
+      "classes": "ABCD",
+      "meaning": "A system-software status indication; the precise phase requires the original reference.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 198 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX4125",
+        "X6XX4127",
+        "X6XX4128",
+        "X6XX4129",
+        "X6XX412A",
+        "X6XX4210",
+        "X6XX4220",
+        "X6XX4230",
+        "X6XX4240",
+        "X6XX4250",
+        "X6XX4260",
+        "X6XX4270",
+        "X6XX4275",
+        "X6XX4280",
+        "X6XX4300"
+      ],
+      "classes": "ABCD",
+      "meaning": "A system-software status indication; the precise phase requires the original reference.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 199 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX4301",
+        "X6XX4302",
+        "X6XX4303",
+        "X6XX4304",
+        "X6XX4305",
+        "X6XX4306",
+        "X6XX4307"
+      ],
+      "classes": "ABCD",
+      "meaning": "A system-software status indication; the precise phase requires the original reference.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 200 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX5002",
+        "X6XX5003",
+        "X6XX5004"
+      ],
+      "classes": "ABCD",
+      "meaning": "A service-function routine reported a failure.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 200 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX5010",
+        "X6XX5082",
+        "X6XX5083",
+        "X6XX50FF"
+      ],
+      "classes": "ABCD",
+      "meaning": "A service-function routine reported a failure.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 201 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX5100",
+        "X6XX5101",
+        "X6XX5102",
+        "X6XX5103",
+        "X6XX5104",
+        "X6XX5105"
+      ],
+      "classes": "ABCD",
+      "meaning": "A system-software routine reported a failure.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 201 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX5106",
+        "X6XX5107",
+        "X6XX5108",
+        "X6XX5109",
+        "X6XX5110",
+        "X6XX5111",
+        "X6XX5112",
+        "X6XX5151"
+      ],
+      "classes": "ABCD",
+      "meaning": "A system-software routine reported a failure.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 202 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX5200",
+        "X6XX5201",
+        "X6XX5202",
+        "X6XX5203",
+        "X6XX5204"
+      ],
+      "classes": "ABCD",
+      "meaning": "A fault was reported in I/O controller processing.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 202 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX5205",
+        "X6XX5206",
+        "X6XX5207",
+        "X6XX5208",
+        "X6XX5209",
+        "X6XX520A",
+        "X6XX520C",
+        "X6XX520E",
+        "X6XX520F",
+        "X6XX5210",
+        "X6XX5211"
+      ],
+      "classes": "ABCD",
+      "meaning": "A fault was reported in I/O controller processing.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 203 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX5213",
+        "X6XX5214",
+        "X6XX5215",
+        "X6XX5217",
+        "X6XX5218",
+        "X6XX5219",
+        "X6XX5220",
+        "X6XX5221",
+        "X6XX5222",
+        "X6XX5223",
+        "X6XX5240"
+      ],
+      "classes": "ABCD",
+      "meaning": "A fault was reported in I/O controller processing.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 204 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX5241",
+        "X6XX5242",
+        "X6XX5243",
+        "X6XX5244",
+        "X6XX5245",
+        "X6XX5246",
+        "X6XX5247",
+        "X6XX5248",
+        "X6XX5249",
+        "X6XX5260",
+        "X6XX5261",
+        "X6XX5262"
+      ],
+      "classes": "ABCD",
+      "meaning": "A fault was reported in I/O controller processing.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 205 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX5270"
+      ],
+      "classes": "ABCD",
+      "meaning": "A system-software routine reported a failure.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 205 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX5271",
+        "X6XX5272",
+        "X6XX5273",
+        "X6XX5274"
+      ],
+      "classes": "ABCD",
+      "meaning": "A fault was reported in I/O controller processing.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 206 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX6001",
+        "X6XX6002",
+        "X6XX6003",
+        "X6XX6004",
+        "X6XX6005",
+        "X6XX6006",
+        "X6XX6007",
+        "X6XX6011",
+        "X6XX6030"
+      ],
+      "classes": "ABCD",
+      "meaning": "The LIC installation or restoration utility requires operator attention.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 206 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX6041",
+        "X6XX6042",
+        "X6XX6043",
+        "X6XX6048",
+        "X6XX6049",
+        "X6XX6050",
+        "X6XX6051",
+        "X6XX6052"
+      ],
+      "classes": "ABCD",
+      "meaning": "The LIC installation or restoration utility requires operator attention.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 207 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX6101",
+        "X6XX6102",
+        "X6XX6103",
+        "X6XX6104",
+        "X6XX6105",
+        "X6XX6106"
+      ],
+      "classes": "ABCD",
+      "meaning": "A fault was reported by the LIC installation or restoration utility.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 207 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX6107",
+        "X6XX6108",
+        "X6XX6109",
+        "X6XX6111",
+        "X6XX6112",
+        "X6XX6113",
+        "X6XX6114",
+        "X6XX6116",
+        "X6XX6117",
+        "X6XX6118",
+        "X6XX6119",
+        "X6XX6120",
+        "X6XX6121"
+      ],
+      "classes": "ABCD",
+      "meaning": "A fault was reported by the LIC installation or restoration utility.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 208 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX6122",
+        "X6XX6123",
+        "X6XX6124",
+        "X6XX6125",
+        "X6XX6126",
+        "X6XX6127",
+        "X6XX6128",
+        "X6XX6129",
+        "X6XX6130",
+        "X6XX6131",
+        "X6XX6132",
+        "X6XX6133"
+      ],
+      "classes": "ABCD",
+      "meaning": "A fault was reported by the LIC installation or restoration utility.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 209 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX6135",
+        "X6XX6136",
+        "X6XX6138",
+        "X6XX6139",
+        "X6XX6140",
+        "X6XX6141",
+        "X6XX6142",
+        "X6XX6143",
+        "X6XX6144"
+      ],
+      "classes": "ABCD",
+      "meaning": "A fault was reported by the LIC installation or restoration utility.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 210 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX6145",
+        "X6XX6146",
+        "X6XX6148",
+        "X6XX6149",
+        "X6XX6150",
+        "X6XX6151",
+        "X6XX6152",
+        "X6XX6158",
+        "X6XX6159",
+        "X6XX6160"
+      ],
+      "classes": "ABCD",
+      "meaning": "A fault was reported by the LIC installation or restoration utility.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 211 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX6161",
+        "X6XX6162",
+        "X6XX6163",
+        "X6XX6167",
+        "X6XX6168",
+        "X6XX6169"
+      ],
+      "classes": "ABCD",
+      "meaning": "A fault was reported by the LIC installation or restoration utility.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 212 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX6201",
+        "X6XX6202",
+        "X6XX6203",
+        "X6XX6204",
+        "X6XX6205",
+        "X6XX6206",
+        "X6XX6208",
+        "X6XX6209"
+      ],
+      "classes": "ABCD",
+      "meaning": "Status indication from the LIC installation or restoration utility.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 212 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX6210",
+        "X6XX6211",
+        "X6XX6299",
+        "X6XX6301",
+        "X6XX6330",
+        "X6XX6340",
+        "X6XX6350",
+        "X6XX6351",
+        "X6XX6352",
+        "X6XX6353",
+        "X6XX6354",
+        "X6XX6355",
+        "X6XX6356",
+        "X6XX6357",
+        "X6XX6360"
+      ],
+      "classes": "ABCD",
+      "meaning": "Status indication from the LIC installation or restoration utility.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 213 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX6362",
+        "X6XX6363",
+        "X6XX6364",
+        "X6XX6365",
+        "X6XX6366",
+        "X6XX6367"
+      ],
+      "classes": "ABCD",
+      "meaning": "Status indication from the LIC installation or restoration utility.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 214 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX6901",
+        "X6XX6902",
+        "X6XX6903",
+        "X6XX6905",
+        "X6XX6906",
+        "X6XX6907",
+        "X6XX6908"
+      ],
+      "classes": "ABCD",
+      "meaning": "A fault was reported in I/O controller processing.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 214 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX6909",
+        "X6XX6920",
+        "X6XX6921",
+        "X6XX6922",
+        "X6XX6923",
+        "X6XX6924",
+        "X6XX6925",
+        "X6XX6926",
+        "X6XX6927",
+        "X6XX6928",
+        "X6XX6929",
+        "X6XX6931",
+        "X6XX6932",
+        "X6XX6933"
+      ],
+      "classes": "ABCD",
+      "meaning": "A fault was reported in I/O controller processing.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 215 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX6936"
+      ],
+      "classes": "ABCD",
+      "meaning": "A power-related failure was reported.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 216 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX6937",
+        "X6XX6939",
+        "X6XX6940",
+        "X6XX6941"
+      ],
+      "classes": "ABCD",
+      "meaning": "A fault was reported in I/O controller processing.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 216 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX6954",
+        "X6XX6955",
+        "X6XX6956",
+        "X6XX6960",
+        "X6XX6961",
+        "X6XX6962",
+        "X6XX6963",
+        "X6XX6964",
+        "X6XX6965",
+        "X6XX6966",
+        "X6XX6967",
+        "X6XX6968"
+      ],
+      "classes": "ABCD",
+      "meaning": "A fault was reported in I/O controller processing.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 217 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX6980",
+        "X6XX6985"
+      ],
+      "classes": "ABCD",
+      "meaning": "A low-voltage supply condition was reported.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 218 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX6988"
+      ],
+      "classes": "ABCD",
+      "meaning": "A low-voltage supply condition was reported.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 219 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX698F"
+      ],
+      "classes": "ABCD",
+      "meaning": "A power-related failure was reported.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 220 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "codes": [
+        "X6XX69FF"
+      ],
+      "classes": "ABCD",
+      "meaning": "A system-software routine reported a failure.",
+      "action": "Consult the cited row and the release-appropriate service guide for the specific checks; this is a category summary.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "PDF page 220 (VLIC reference-code table)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "category",
+      "note": "The manual groups A6xx/B6xx/C6xx/D6xx by the last four characters; the class letter is not independently established."
+    },
+    {
+      "code": "A6005001",
+      "meaning": "Console controller was not detected during IPL.",
+      "action": "Consult the IBM console troubleshooting procedure for the actual hardware.",
+      "source": "IBM Power6 console troubleshooting",
+      "locator": "https://www.ibm.com/docs/en/power6?topic=data-srcs-a6005001-a6005004-a6005007",
+      "platforms": [
+        "POWER6"
+      ],
+      "kind": "documented"
+    },
+    {
+      "code": "A6005004",
+      "meaning": "A console controller was found, but a usable console device was not located.",
+      "action": "Consult the IBM console troubleshooting procedure for the actual hardware.",
+      "source": "IBM Power6 console troubleshooting",
+      "locator": "https://www.ibm.com/docs/en/power6?topic=data-srcs-a6005001-a6005004-a6005007",
+      "platforms": [
+        "POWER6"
+      ],
+      "kind": "documented"
+    },
+    {
+      "code": "A6005007",
+      "meaning": "No usable console device was found; controller 6A59 was detected but its connection was starting.",
+      "action": "Consult the IBM console troubleshooting procedure for the actual hardware.",
+      "source": "IBM Power6 console troubleshooting",
+      "locator": "https://www.ibm.com/docs/en/power6?topic=data-srcs-a6005001-a6005004-a6005007",
+      "platforms": [
+        "POWER6"
+      ],
+      "kind": "documented"
+    },
+    {
+      "code": "A6005008",
+      "meaning": "IPL could not find an Operations Console when the selected console type is not twinax (type 1).",
+      "action": "Review the console type and additional SRC words using the matching procedure.",
+      "source": "IBM Power6 console troubleshooting",
+      "locator": "https://www.ibm.com/docs/en/power6?topic=data-src-a6005008",
+      "platforms": [
+        "POWER6"
+      ],
+      "kind": "documented"
+    },
+    {
+      "code": "A1001933",
+      "meaning": "The alternate-IPL tape unit is not ready.",
+      "action": "Verify the cartridge and drive readiness.",
+      "source": "IBM SC41-9878-00, Licensed Programs and New Release Installation Guide, Version 2 (May 1991)",
+      "locator": "3-6, Figure 3-2",
+      "releases": [
+        "V2R1M0",
+        "V2R1M1"
+      ],
+      "kind": "documented",
+      "note": "Documented in the Version 2 release-installation procedure; not necessarily exclusive to those releases."
+    },
+    {
+      "code": "B1XX1803",
+      "meaning": "The alternate-IPL tape device was unavailable or not ready.",
+      "action": "Check that the intended device is present, powered and ready.",
+      "source": "IBM SC41-9878-00, Licensed Programs and New Release Installation Guide, Version 2 (May 1991)",
+      "locator": "3-6, Figure 3-2",
+      "releases": [
+        "V2R1M0",
+        "V2R1M1"
+      ],
+      "kind": "documented",
+      "note": "Documented in the Version 2 release-installation procedure; not necessarily exclusive to those releases."
+    },
+    {
+      "code": "B1XX1806",
+      "meaning": "The alternate-IPL tape device was unavailable or not ready.",
+      "action": "Check that the intended device is present, powered and ready.",
+      "source": "IBM SC41-9878-00, Licensed Programs and New Release Installation Guide, Version 2 (May 1991)",
+      "locator": "3-6, Figure 3-2",
+      "releases": [
+        "V2R1M0",
+        "V2R1M1"
+      ],
+      "kind": "documented",
+      "note": "Documented in the Version 2 release-installation procedure; not necessarily exclusive to those releases."
+    },
+    {
+      "code": "B1XX1938",
+      "meaning": "The alternate-IPL tape device was unavailable or not ready.",
+      "action": "Check that the intended device is present, powered and ready.",
+      "source": "IBM SC41-9878-00, Licensed Programs and New Release Installation Guide, Version 2 (May 1991)",
+      "locator": "3-6, Figure 3-2",
+      "releases": [
+        "V2R1M0",
+        "V2R1M1"
+      ],
+      "kind": "documented",
+      "note": "Documented in the Version 2 release-installation procedure; not necessarily exclusive to those releases."
+    },
+    {
+      "code": "B1XX1934",
+      "meaning": "The cartridge used for the alternate IPL is incorrect.",
+      "action": "Check the media and use the appropriate installation cartridge.",
+      "source": "IBM SC41-9878-00, Licensed Programs and New Release Installation Guide, Version 2 (May 1991)",
+      "locator": "3-6, Figure 3-2",
+      "releases": [
+        "V2R1M0",
+        "V2R1M1"
+      ],
+      "kind": "documented",
+      "note": "Documented in the Version 2 release-installation procedure; not necessarily exclusive to those releases."
+    },
+    {
+      "code": "25070001",
+      "meaning": "The alternate-IPL tape drive has no cartridge loaded.",
+      "action": "Ensure that the correct tape is mounted and ready.",
+      "source": "IBM SC41-9878-00, Licensed Programs and New Release Installation Guide, Version 2 (May 1991)",
+      "locator": "3-6, Figure 3-2",
+      "releases": [
+        "V2R1M0",
+        "V2R1M1"
+      ],
+      "kind": "documented",
+      "note": "Documented in the Version 2 release-installation procedure; not necessarily exclusive to those releases."
+    },
+    {
+      "code": "26420001",
+      "meaning": "The alternate-IPL tape drive has no cartridge loaded.",
+      "action": "Ensure that the correct tape is mounted and ready.",
+      "source": "IBM SC41-9878-00, Licensed Programs and New Release Installation Guide, Version 2 (May 1991)",
+      "locator": "3-6, Figure 3-2",
+      "releases": [
+        "V2R1M0",
+        "V2R1M1"
+      ],
+      "kind": "documented",
+      "note": "Documented in the Version 2 release-installation procedure; not necessarily exclusive to those releases."
+    },
+    {
+      "code": "26430001",
+      "meaning": "The alternate-IPL tape drive has no cartridge loaded.",
+      "action": "Ensure that the correct tape is mounted and ready.",
+      "source": "IBM SC41-9878-00, Licensed Programs and New Release Installation Guide, Version 2 (May 1991)",
+      "locator": "3-6, Figure 3-2",
+      "releases": [
+        "V2R1M0",
+        "V2R1M1"
+      ],
+      "kind": "documented",
+      "note": "Documented in the Version 2 release-installation procedure; not necessarily exclusive to those releases."
+    },
+    {
+      "code": "A6XX6001",
+      "meaning": "The manual release replacement procedure is waiting for the LIC utility selection.",
+      "action": "For the documented release replacement procedure, function 23 restores LIC. Confirm that you are following the intended procedure; installation functions may erase data.",
+      "source": "IBM SC41-9878-00, Licensed Programs and New Release Installation Guide, Version 2 (May 1991)",
+      "locator": "3-6, steps 14–16",
+      "releases": [
+        "V2R1M0",
+        "V2R1M1"
+      ],
+      "kind": "documented",
+      "note": "Documented in the Version 2 release-installation procedure; not necessarily exclusive to those releases."
+    },
+    {
+      "code": "A6XX6048",
+      "meaning": "LIC replacement needs the subsequent tape in the set.",
+      "action": "Mount the next requested distribution volume and ready the device.",
+      "source": "IBM SC41-9878-00, Licensed Programs and New Release Installation Guide, Version 2 (May 1991)",
+      "locator": "3-6, step 17",
+      "releases": [
+        "V2R1M0",
+        "V2R1M1"
+      ],
+      "kind": "documented",
+      "note": "Documented in the Version 2 release-installation procedure; not necessarily exclusive to those releases."
+    },
+    {
+      "code": "B900XXXX",
+      "meaning": "During release installation, a failure in the operating-system portion requires OS/400 recovery.",
+      "action": "Use the preceding console message and the installation recovery procedure; this is an installation-context family, not an exact diagnosis.",
+      "source": "IBM SC41-9878-00, Licensed Programs and New Release Installation Guide, Version 2 (May 1991)",
+      "locator": "Appendix A, A-3",
+      "releases": [
+        "V2R1M0",
+        "V2R1M1"
+      ],
+      "kind": "documented",
+      "note": "Documented in the Version 2 release-installation procedure; not necessarily exclusive to those releases."
+    },
+    {
+      "code": "A6XX6007",
+      "meaning": "Copying disk-unit LIC was requested, but the disk at the load-source location has an unsuitable format.",
+      "action": "Check the intended device or operation against the cited service procedure; preserve existing disk images before changing LIC.",
+      "source": "IBM SY31-9051-2, Service Guide – 9404 (January 1990), Appendix C",
+      "locator": "C-6",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "documented"
+    },
+    {
+      "code": "A6XX6011",
+      "meaning": "The utility is asking for confirmation before replacing model-specific LIC.",
+      "action": "Check the intended device or operation against the cited service procedure; preserve existing disk images before changing LIC.",
+      "source": "IBM SY31-9051-2, Service Guide – 9404 (January 1990), Appendix C",
+      "locator": "C-7",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "documented"
+    },
+    {
+      "code": "A6XX6030",
+      "meaning": "The load-source disk is not operational or ready.",
+      "action": "Check the intended device or operation against the cited service procedure; preserve existing disk images before changing LIC.",
+      "source": "IBM SY31-9051-2, Service Guide – 9404 (January 1990), Appendix C",
+      "locator": "C-7",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "documented"
+    },
+    {
+      "code": "A6XX6041",
+      "meaning": "The tape device is not operational.",
+      "action": "Check the intended device or operation against the cited service procedure; preserve existing disk images before changing LIC.",
+      "source": "IBM SY31-9051-2, Service Guide – 9404 (January 1990), Appendix C",
+      "locator": "C-8",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "documented"
+    },
+    {
+      "code": "X6XX5001",
+      "classes": "ABCD",
+      "meaning": "The workstation controller assigned to the system console did not respond.",
+      "action": "Check the configured console, its controller and attachment. Consult the original 9404 procedure for physical repairs.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "A6xx-14 (PDF page 200)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "documented",
+      "note": "Source groups A6/B6/C6/D6; first nibble not independently established."
+    },
+    {
+      "code": "X6XX5002",
+      "classes": "ABCD",
+      "meaning": "A service routine encountered a problem while attempting to use the system console.",
+      "action": "Check the configured console, its controller and attachment. Consult the original 9404 procedure for physical repairs.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "A6xx-14 (PDF page 200)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "documented",
+      "note": "Source groups A6/B6/C6/D6; first nibble not independently established."
+    },
+    {
+      "code": "X6XX5003",
+      "classes": "ABCD",
+      "meaning": "The console failed to respond; the manual directs the reader to ASCII workstation isolation.",
+      "action": "Check the configured console, its controller and attachment. Consult the original 9404 procedure for physical repairs.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "A6xx-14 (PDF page 200)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "documented",
+      "note": "Source groups A6/B6/C6/D6; first nibble not independently established."
+    },
+    {
+      "code": "X6XX5004",
+      "classes": "ABCD",
+      "meaning": "The console failed to respond; the manual directs the reader to twinax workstation isolation.",
+      "action": "Check the configured console, its controller and attachment. Consult the original 9404 procedure for physical repairs.",
+      "source": "IBM SY31-9062-3, Unit Reference Code Guide – 9404 (January 1990)",
+      "locator": "A6xx-14 (PDF page 200)",
+      "machine_types": [
+        "9404"
+      ],
+      "kind": "documented",
+      "note": "Source groups A6/B6/C6/D6; first nibble not independently established."
+    },
+    {
+      "code": "A6005001",
+      "meaning": "The console controller was not located during manual IPL.",
+      "action": "Consult the applicable console service procedure; detected hardware is not necessarily faulty.",
+      "source": "IBM i 7.5 Operations Console documentation",
+      "locator": "https://www.ibm.com/docs/en/i/7.5.0?topic=data-system-reference-code-a6005001-a6005004-a6005007",
+      "releases": [
+        "V7R5"
+      ],
+      "kind": "documented"
+    },
+    {
+      "code": "A6005004",
+      "meaning": "A twinax controller was detected, but the console device was not found.",
+      "action": "Consult the applicable console service procedure; detected hardware is not necessarily faulty.",
+      "source": "IBM i 7.5 Operations Console documentation",
+      "locator": "https://www.ibm.com/docs/en/i/7.5.0?topic=data-system-reference-code-a6005001-a6005004-a6005007",
+      "releases": [
+        "V7R5"
+      ],
+      "kind": "documented"
+    },
+    {
+      "code": "A6005007",
+      "meaning": "The console device was not located, but hardware for a different console type may be present.",
+      "action": "Consult the applicable console service procedure; detected hardware is not necessarily faulty.",
+      "source": "IBM i 7.5 Operations Console documentation",
+      "locator": "https://www.ibm.com/docs/en/i/7.5.0?topic=data-system-reference-code-a6005001-a6005004-a6005007",
+      "releases": [
+        "V7R5"
+      ],
+      "kind": "documented"
+    },
+    {
+      "code": "B0061A01",
+      "meaning": "I/O processor deactivation could not obtain a LIC-managed resource.",
+      "action": "Review associated error log and failing-item information before selecting a recovery action.",
+      "source": "IBM SY44-0038-01, 9401 Service Information, March 1994",
+      "locator": "2-47",
+      "machine_types": [
+        "9401"
+      ],
+      "platforms": [
+        "CISC"
+      ],
+      "kind": "documented"
+    },
+    {
+      "code": "B0061A02",
+      "meaning": "Unexpected LIC condition during activation or deactivation of an I/O processor.",
+      "action": "Review associated error log and failing-item information before selecting a recovery action.",
+      "source": "IBM SY44-0038-01, 9401 Service Information, March 1994",
+      "locator": "2-47",
+      "machine_types": [
+        "9401"
+      ],
+      "platforms": [
+        "CISC"
+      ],
+      "kind": "documented"
+    },
+    {
+      "code": "B0061A03",
+      "meaning": "Requested I/O processor operation could not acquire a required LIC resource.",
+      "action": "Review associated error log and failing-item information before selecting a recovery action.",
+      "source": "IBM SY44-0038-01, 9401 Service Information, March 1994",
+      "locator": "2-47",
+      "machine_types": [
+        "9401"
+      ],
+      "platforms": [
+        "CISC"
+      ],
+      "kind": "documented"
+    },
+    {
+      "code": "B0061A04",
+      "meaning": "I/O processor LIC recovered from an unexpected condition.",
+      "action": "Review associated error log and failing-item information before selecting a recovery action.",
+      "source": "IBM SY44-0038-01, 9401 Service Information, March 1994",
+      "locator": "2-47",
+      "machine_types": [
+        "9401"
+      ],
+      "platforms": [
+        "CISC"
+      ],
+      "kind": "documented"
+    },
+    {
+      "code": "B0061A05",
+      "meaning": "I/O processor microprocessor exception.",
+      "action": "Review associated error log and failing-item information before selecting a recovery action.",
+      "source": "IBM SY44-0038-01, 9401 Service Information, March 1994",
+      "locator": "2-47",
+      "machine_types": [
+        "9401"
+      ],
+      "platforms": [
+        "CISC"
+      ],
+      "kind": "documented"
+    },
+    {
+      "code": "B0061A06",
+      "meaning": "I/O processor microprocessor exception.",
+      "action": "Review associated error log and failing-item information before selecting a recovery action.",
+      "source": "IBM SY44-0038-01, 9401 Service Information, March 1994",
+      "locator": "2-47",
+      "machine_types": [
+        "9401"
+      ],
+      "platforms": [
+        "CISC"
+      ],
+      "kind": "documented"
+    },
+    {
+      "code": "B0061A07",
+      "meaning": "LIC could not allocate memory on the I/O processor.",
+      "action": "Review associated error log and failing-item information before selecting a recovery action.",
+      "source": "IBM SY44-0038-01, 9401 Service Information, March 1994",
+      "locator": "2-47",
+      "machine_types": [
+        "9401"
+      ],
+      "platforms": [
+        "CISC"
+      ],
+      "kind": "documented"
+    },
+    {
+      "code": "B0061A08",
+      "meaning": "I/O processor LIC detected an unexpected condition.",
+      "action": "Review associated error log and failing-item information before selecting a recovery action.",
+      "source": "IBM SY44-0038-01, 9401 Service Information, March 1994",
+      "locator": "2-47",
+      "machine_types": [
+        "9401"
+      ],
+      "platforms": [
+        "CISC"
+      ],
+      "kind": "documented"
+    },
+    {
+      "code": "B0061A09",
+      "meaning": "I/O processor threshold overflow.",
+      "action": "Review associated error log and failing-item information before selecting a recovery action.",
+      "source": "IBM SY44-0038-01, 9401 Service Information, March 1994",
+      "locator": "2-47",
+      "machine_types": [
+        "9401"
+      ],
+      "platforms": [
+        "CISC"
+      ],
+      "kind": "documented"
+    },
+    {
+      "code": "B001XXXX",
+      "meaning": "SDLC communications failure reference.",
+      "action": "Use WRKPRB or the error log; consult SY44-0030 for the specific unit code.",
+      "source": "IBM SY44-0038-01, 9401 Service Information, March 1994",
+      "locator": "2-46",
+      "machine_types": [
+        "9401"
+      ],
+      "platforms": [
+        "CISC"
+      ],
+      "kind": "category"
+    },
+    {
+      "code": "B002XXXX",
+      "meaning": "BSC communications failure reference.",
+      "action": "Use WRKPRB or the error log; consult SY44-0030 for the specific unit code.",
+      "source": "IBM SY44-0038-01, 9401 Service Information, March 1994",
+      "locator": "2-46",
+      "machine_types": [
+        "9401"
+      ],
+      "platforms": [
+        "CISC"
+      ],
+      "kind": "category"
+    },
+    {
+      "code": "B003XXXX",
+      "meaning": "ASC communications failure reference.",
+      "action": "Use WRKPRB or the error log; consult SY44-0030 for the specific unit code.",
+      "source": "IBM SY44-0038-01, 9401 Service Information, March 1994",
+      "locator": "2-46",
+      "machine_types": [
+        "9401"
+      ],
+      "platforms": [
+        "CISC"
+      ],
+      "kind": "category"
+    },
+    {
+      "code": "B004XXXX",
+      "meaning": "X.25 packet communications failure reference.",
+      "action": "Use WRKPRB or the error log; consult SY44-0030 for the specific unit code.",
+      "source": "IBM SY44-0038-01, 9401 Service Information, March 1994",
+      "locator": "2-46",
+      "machine_types": [
+        "9401"
+      ],
+      "platforms": [
+        "CISC"
+      ],
+      "kind": "category"
+    },
+    {
+      "code": "A9XXXXXX",
+      "meaning": "OS/400 operating-system reference-code family; individual meaning depends on the unit code.",
+      "action": "Consult the release-specific IPL Status SRC Sequence in Service Functions information or Diagnostic Aids, Volume 1.",
+      "source": "IBM SY44-0038-01, 9401 Service Information, March 1994",
+      "locator": "2-45",
+      "machine_types": [
+        "9401"
+      ],
+      "platforms": [
+        "CISC"
+      ],
+      "kind": "category",
+      "note": "Exact unit-code meaning is not supplied by this section."
+    },
+    {
+      "code": "B9XXXXXX",
+      "meaning": "OS/400 operating-system reference-code family; individual meaning depends on the unit code.",
+      "action": "Consult the release-specific IPL Status SRC Sequence in Service Functions information or Diagnostic Aids, Volume 1.",
+      "source": "IBM SY44-0038-01, 9401 Service Information, March 1994",
+      "locator": "2-45",
+      "machine_types": [
+        "9401"
+      ],
+      "platforms": [
+        "CISC"
+      ],
+      "kind": "category",
+      "note": "Exact unit-code meaning is not supplied by this section."
+    },
+    {
+      "code": "C9XXXXXX",
+      "meaning": "OS/400 operating-system reference-code family; individual meaning depends on the unit code.",
+      "action": "Consult the release-specific IPL Status SRC Sequence in Service Functions information or Diagnostic Aids, Volume 1.",
+      "source": "IBM SY44-0038-01, 9401 Service Information, March 1994",
+      "locator": "2-45",
+      "machine_types": [
+        "9401"
+      ],
+      "platforms": [
+        "CISC"
+      ],
+      "kind": "category",
+      "note": "Exact unit-code meaning is not supplied by this section."
+    },
+    {
+      "code": "A9XXXXXX",
+      "meaning": "OS/400 operating-system reference-code family; individual meaning depends on the unit code.",
+      "action": "Consult the release-specific IPL Status SRC Sequence in Service Functions information or Diagnostic Aids, Volume 1.",
+      "source": "IBM SY44-3941-0, 9402/9404 Models 2xx Problem Analysis",
+      "locator": "2-A9xx-1",
+      "machine_types": [
+        "9402",
+        "9404"
+      ],
+      "platforms": [
+        "CISC"
+      ],
+      "kind": "category",
+      "note": "Source covers models 2xx only; a matching machine type alone does not establish applicability to an earlier B/C/D model.",
+      "models": [
+        "200",
+        "20S",
+        "236"
+      ]
+    },
+    {
+      "code": "B9XXXXXX",
+      "meaning": "OS/400 operating-system reference-code family; individual meaning depends on the unit code.",
+      "action": "Consult the release-specific IPL Status SRC Sequence in Service Functions information or Diagnostic Aids, Volume 1.",
+      "source": "IBM SY44-3941-0, 9402/9404 Models 2xx Problem Analysis",
+      "locator": "2-A9xx-1",
+      "machine_types": [
+        "9402",
+        "9404"
+      ],
+      "platforms": [
+        "CISC"
+      ],
+      "kind": "category",
+      "note": "Source covers models 2xx only; a matching machine type alone does not establish applicability to an earlier B/C/D model.",
+      "models": [
+        "200",
+        "20S",
+        "236"
+      ]
+    },
+    {
+      "code": "C9XXXXXX",
+      "meaning": "OS/400 operating-system reference-code family; individual meaning depends on the unit code.",
+      "action": "Consult the release-specific IPL Status SRC Sequence in Service Functions information or Diagnostic Aids, Volume 1.",
+      "source": "IBM SY44-3941-0, 9402/9404 Models 2xx Problem Analysis",
+      "locator": "2-A9xx-1",
+      "machine_types": [
+        "9402",
+        "9404"
+      ],
+      "platforms": [
+        "CISC"
+      ],
+      "kind": "category",
+      "note": "Source covers models 2xx only; a matching machine type alone does not establish applicability to an earlier B/C/D model.",
+      "models": [
+        "200",
+        "20S",
+        "236"
+      ]
+    },
+    {
+      "code": "C1XXBXXX",
+      "meaning": "Service processor hardware assurance testing.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-56 (PDF p. 210)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "category",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C1XX1008",
+      "meaning": "Service processor ROS searches for the RAM load.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-56 (PDF p. 210)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "category",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C1XX1XXX",
+      "meaning": "Service processor LIC is being loaded.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-56 (PDF p. 210)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "category",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C1XX5010",
+      "meaning": "First stage of system processor hardware testing by the service processor.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-56 (PDF p. 210)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "category",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C3XX3XXX",
+      "meaning": "Second stage of system processor hardware testing.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-56 (PDF p. 210)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "category",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C1XX2XXX",
+      "meaning": "System processor LIC loading.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-56 (PDF p. 210)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "category",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C1XX202E",
+      "meaning": "HLIC assurance tests exercise main storage.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-56 (PDF p. 210)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "category",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C1002034",
+      "meaning": "VLIC initialization complete; control transferred to VLIC.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-56 (PDF p. 210)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C6XX1800",
+      "meaning": "VLIC configures SPCN.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-56 (PDF p. 210)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "category",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C6XX400X",
+      "meaning": "VLIC initializes storage and bus management.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-56 (PDF p. 210)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "category",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C6XX41XX",
+      "meaning": "Bus manager IPLs I/O processors across the buses.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-56 (PDF p. 210)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "category",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C6XX401X",
+      "meaning": "VLIC initializes resource, exception and event management.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-56 (PDF p. 210)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "category",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C6XX430X",
+      "meaning": "CCIOM task setup.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-56 (PDF p. 210)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "category",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C6004021",
+      "meaning": "VLIC storage recovery phase.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-56 (PDF p. 210)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C6004210",
+      "meaning": "Checking checksum subsets.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-56 (PDF p. 210)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C6004220",
+      "meaning": "Finishing checksum configuration.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-56 (PDF p. 210)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C6004230",
+      "meaning": "Recovering checksum devices.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-56 (PDF p. 210)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C6004240",
+      "meaning": "Reclaiming main storage.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-56 (PDF p. 210)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C6004250",
+      "meaning": "Recovering subset directories.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-56 (PDF p. 210)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C6004260",
+      "meaning": "Reading disk devices during directory recovery.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-56 (PDF p. 210)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C6004270",
+      "meaning": "Checking checksum information.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-56 (PDF p. 210)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C6004275",
+      "meaning": "Relocating extents away from the load source.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-56 (PDF p. 210)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C6004280",
+      "meaning": "Reserving space for a main storage dump.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-56 (PDF p. 210)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C6004022",
+      "meaning": "Starting VLIC logging.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-56 (PDF p. 210)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C6004023",
+      "meaning": "Rebuilding contexts.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-56 (PDF p. 210)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C6004024",
+      "meaning": "Starting the error log and APPN.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-56 (PDF p. 210)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C6004025",
+      "meaning": "Recovering authority information.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-56 (PDF p. 210)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C6004026",
+      "meaning": "Journal recovery phase.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-56 (PDF p. 210)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C6004027",
+      "meaning": "Database recovery phase.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-56 (PDF p. 210)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C6004028",
+      "meaning": "Synchronizing journals.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-56 (PDF p. 210)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C6004029",
+      "meaning": "Commit recovery phase.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-56 (PDF p. 210)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C6004030",
+      "meaning": "Initializing the database.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-56 (PDF p. 210)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C6004031",
+      "meaning": "Journal cleanup during IPL.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-56 (PDF p. 210)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C6004032",
+      "meaning": "Initializing commit processing.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-56 (PDF p. 210)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C6004036",
+      "meaning": "VLIC hands off to the operating system.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-57 (PDF p. 211)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C9002810",
+      "meaning": "OS/400 reclaims machine context.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-57 (PDF p. 211)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C9002820",
+      "meaning": "OS/400 resolves system objects.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-57 (PDF p. 211)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C9002830",
+      "meaning": "OS/400 processes the system value object.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-57 (PDF p. 211)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C90028C0",
+      "meaning": "Preparing the SCOF job.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-57 (PDF p. 211)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C9002910",
+      "meaning": "Cleaning up libraries and OIR.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-57 (PDF p. 211)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C9002920",
+      "meaning": "Starting OS/400 logging.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-57 (PDF p. 211)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C9002930",
+      "meaning": "Processing database cross-references.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-57 (PDF p. 211)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C9002940",
+      "meaning": "Configuring the OS/400 console.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-57 (PDF p. 211)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C9002950",
+      "meaning": "Installing complex objects.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-57 (PDF p. 211)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C9002960",
+      "meaning": "OS/400 logon processing.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-57 (PDF p. 211)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C9002970",
+      "meaning": "Database and journal commit processing.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-57 (PDF p. 211)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C9002980",
+      "meaning": "Processing storage requirements.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-57 (PDF p. 211)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C9002990",
+      "meaning": "Adjusting performance parameters.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-57 (PDF p. 211)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C90029A0",
+      "meaning": "Processing the system control block.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-57 (PDF p. 211)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C90029B0",
+      "meaning": "Initializing spooling.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-57 (PDF p. 211)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C90029C0",
+      "meaning": "Writing the control block table.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-57 (PDF p. 211)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C9002A80",
+      "meaning": "Starting the system arbiter.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-57 (PDF p. 211)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C9002B10",
+      "meaning": "Starting event monitors (manual prints 'even monitors').",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-57 (PDF p. 211)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C9002B20",
+      "meaning": "Resource manager phase.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-57 (PDF p. 211)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C9002B30",
+      "meaning": "QLUS job phase.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-57 (PDF p. 211)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C9002B40",
+      "meaning": "Configuring devices.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-57 (PDF p. 211)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C9002C10",
+      "meaning": "OS/400 processing following system arbiter startup.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-57 (PDF p. 211)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C9002C20",
+      "meaning": "Office recovery phase.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-57 (PDF p. 211)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    },
+    {
+      "code": "C9002C30",
+      "meaning": "SNADS recovery phase.",
+      "action": "This is a progress marker, not by itself an error. If progress stops, review preceding codes, console messages and the matching release's IPL documentation.",
+      "source": "IBM SY44-0007-01, Service Functions User's Guide, Version 2, second edition (September 1992)",
+      "locator": "6-57 (PDF p. 211)",
+      "platforms": [
+        "CISC"
+      ],
+      "releases": [
+        "V2R2M0"
+      ],
+      "kind": "documented",
+      "note": "Edition states applicability to V2R2M0 and later releases until superseded. Earlier releases and exact later-release applicability are not independently verified."
+    }
+  ]
+}

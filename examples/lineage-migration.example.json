@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "vm": "demo-clone",
+      "parent": "demo-base",
+      "method": "clone",
+      "confidence": "inferred",
+      "evidence": "Example only: replace with your own verified copy history before applying.",
+      "components": {
+        "disks": "demo-base"
+      }
+    }
+  ]
+}
