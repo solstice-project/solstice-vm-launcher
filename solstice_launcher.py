@@ -24,6 +24,7 @@ import socket
 import sqlite3
 import stat
 from string import Formatter
+from typing import NamedTuple
 import subprocess
 import sys
 import tempfile
@@ -164,6 +165,8 @@ def set_vm_archived(vm: Path, settings: dict, path: Path, archived: bool) -> Non
 
 
 def deletion_supported() -> bool:
+    if sys.platform == "darwin":
+        return shutil.rmtree.avoids_symlink_attacks
     # Require Solstice's flock protocol, safe recursive unlink, and the Linux
     # mount table (including bind mounts, which ismount alone can miss).
     return (sys.platform.startswith("linux") and shutil.rmtree.avoids_symlink_attacks
@@ -171,6 +174,14 @@ def deletion_supported() -> bool:
 
 
 def _reject_vm_mounts(vm: Path) -> None:
+    if sys.platform == "darwin":
+        def fail(error):
+            raise error
+        for directory, _, _ in os.walk(vm, onerror=fail, followlinks=False):
+            path = Path(directory)
+            if path.is_symlink() or path.stat().st_dev != path.parent.stat().st_dev or path.is_mount():
+                raise ValueError("VM contains a mount point or changed directory: " + directory)
+        return
     for line in Path("/proc/self/mountinfo").read_text().splitlines():
         mount = Path(re.sub(r"\\([0-7]{3})", lambda m: chr(int(m[1], 8)),
                             line.split()[4]))
@@ -182,7 +193,7 @@ def deletion_target(vm: Path, settings_path: Path) -> tuple[Path, tuple[int, int
     """Check the exact inventory directory and capture its identity for confirmation."""
     import solstice_media_manager as media
     if not deletion_supported():
-        raise ValueError("Safe VM deletion currently requires Linux with flock and mount inspection")
+        raise ValueError("Safe VM deletion requires flock and mount inspection")
     settings = load_settings(settings_path)
     root = Path(settings["vm_root"]).expanduser().resolve()
     vm = Path(vm).absolute()
@@ -502,6 +513,19 @@ def set_template(vm: Path, protected: bool) -> None:
         marker.unlink(missing_ok=True)
 
 
+def _mac_copy(source, destination):
+    import ctypes
+    import errno
+    clone = ctypes.CDLL(None, use_errno=True).clonefile
+    clone.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_int]
+    if clone(os.fsencode(source), os.fsencode(destination), 1) == 0:  # CLONE_NOFOLLOW
+        return destination
+    code = ctypes.get_errno()
+    if code not in (errno.ENOTSUP, errno.EXDEV, errno.ENOSYS, errno.EINVAL):
+        raise OSError(code, os.strerror(code), str(destination))
+    return shutil.copy2(source, destination)
+
+
 def clone_vm(source: Path, target: Path, new_port: int | None, prefer_reflink: bool = True) -> Path:
     """Copy a powered-off VM to a new directory; never replace an existing VM."""
     if not (source / "chassis.toml").is_file():
@@ -516,13 +540,18 @@ def clone_vm(source: Path, target: Path, new_port: int | None, prefer_reflink: b
         if prefer_reflink and sys.platform.startswith("linux") and shutil.which("cp"):
             subprocess.run(["cp", "-a", "--reflink=auto", "--", str(source), str(temp)], check=True)
         else:
-            shutil.copytree(source, temp, symlinks=True)
+            copy = _mac_copy if prefer_reflink and sys.platform == "darwin" else shutil.copy2
+            shutil.copytree(source, temp, symlinks=True, copy_function=copy)
         (temp / TEMPLATE_MARKER).unlink(missing_ok=True)
         if new_port is not None:
             update_chassis(temp, hw.console_toml_section(read_chassis(temp)), "port", str(new_port))
         import solstice_lineage
         solstice_lineage.clone_record(source, temp, target.name)
-        temp.rename(target)
+        if sys.platform == "darwin":
+            import solstice_rename
+            solstice_rename._move(temp, target)
+        else:
+            temp.rename(target)
         return target
     except Exception as exc:
         if temp.exists():
@@ -761,7 +790,11 @@ def create_vm_from_template(template: Path, target: Path, port: int,
             json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         import solstice_lineage
         solstice_lineage.new_record(temp, target.name, manifest)
-        temp.rename(target)
+        if sys.platform == "darwin":
+            import solstice_rename
+            solstice_rename._move(temp, target)
+        else:
+            temp.rename(target)
         return target
     except Exception as exc:
         raise RuntimeError(f"VM creation failed; partial data was preserved at {temp}: {exc}") from exc
@@ -1193,7 +1226,21 @@ def tterm_profile_command(command: str, host: str, port: int, vm: Path) -> tuple
     return args, validate_tterm_profile_name(args[2])
 
 
-EM34XX_DEFAULT_EXECUTABLE = "/usr/local/bin/em34xx-qt"
+def discover_em34xx():
+    if sys.platform == "darwin":
+        home = Path.home()
+        roots = [home / "Applications", Path("/Applications"),
+                 home / "src/em34xx/build/release", home / "src/em34xx/build"]
+        for root in roots:
+            for relative in ("em34xx.app/Contents/MacOS/em34xx", "em34xx"):
+                candidate = root / relative
+                if candidate.is_file() and os.access(candidate, os.X_OK):
+                    return str(candidate)
+        return shutil.which("em34xx") or "/Applications/em34xx.app/Contents/MacOS/em34xx"
+    return "/usr/local/bin/em34xx-qt"
+
+
+EM34XX_DEFAULT_EXECUTABLE = discover_em34xx()
 EM34XX_MODELS = {"3179-2": "3487-HC", "3477-FC": "3477-FC",
                  "3477-FG": "3477-FG", "5251-11": "3487-HG"}
 
@@ -1261,7 +1308,7 @@ def remember_terminal_configuration(settings: dict) -> None:
 def em34xx_settings(executable: str, auto_launch: bool) -> dict:
     executable = os.path.expandvars(os.path.expanduser(executable.strip()))
     if not is_executable(executable):
-        raise ValueError("em34xx Qt executable not found: " + executable)
+        raise ValueError("em34xx executable not found: " + executable)
     return {"name": "em34xx", "command": executable, "mode": "em34xx",
             "auto_launch": auto_launch}
 
@@ -1353,6 +1400,8 @@ def tn5250_client_command(terminal: dict, host: str, port: int, device: str,
 
 def em34xx_profile_dir() -> Path:
     root = os.environ.get("EM34XX_USER_DIR")
+    if not root and sys.platform == "darwin":
+        root = Path.home() / "Library/Application Support/em34xx"
     if not root:
         root = str(Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "em34xx")
     return Path(root).expanduser().resolve() / "profiles"
@@ -1393,7 +1442,7 @@ def em34xx_command(terminal: dict, host: str, port: int, vm: Path, device: str,
     if not create:
         return [executable, str(path)]
     if not is_executable(executable):
-        raise ValueError("em34xx Qt executable not found: " + executable)
+        raise ValueError("em34xx executable not found: " + executable)
     path.parent.mkdir(parents=True, exist_ok=True)
     profile_format = 4 if twx1 else 3  # Older clients must reject rather than fall back to TN5250.
     content = (f"# Managed by Solstice VM Launcher\nformat = {profile_format}\n"
@@ -1503,8 +1552,12 @@ def plain_telnet_command(host, port, *, foreground=False, settings=None):
             "-geometry", geometry, "-T", "AS/400 Console", "-e", *argv]
 
 
+class ExistingConsole(NamedTuple):
+    pid: int
+
+
 def launch_terminal(vm: Path, settings: dict, check_ready: bool = True,
-                    *, interactive: bool = False, display=None, twx1_model=None) -> subprocess.Popen:
+                    *, interactive: bool = False, display=None, twx1_model=None) -> subprocess.Popen | ExistingConsole:
     config = read_chassis(vm)
     if display is not None and display not in hw.console_displays(config):
         raise ValueError("The selected display changed; choose a console again")
@@ -1548,6 +1601,13 @@ def launch_terminal(vm: Path, settings: dict, check_ready: bool = True,
         )
         if backup is not None:
             print(f"Created TTerm profile {name!r} (database backup: {backup})")
+    if sys.platform == "darwin" and mode == "em34xx":
+        import solstice_console_focus as focus
+        if matches := focus.mac_sessions(command):
+            ok, message = focus.activate_mac(command, matches)
+            if not ok:
+                raise ValueError(message)
+            return ExistingConsole(matches[0])
     if foreground:
         process = subprocess.Popen(command, cwd=vm)
         status = process.wait()
@@ -2459,7 +2519,7 @@ def clone_menu(vm: Path, root: Path) -> None:
     source_port = console_port(read_chassis(vm))
     new_port = suggest_port(root, source_port + 1) if source_port is not None else None
     print(f"Source: {vm}\nTarget: {target}\nNew console port: {new_port or '(none configured)'}")
-    print("Linux uses copy-on-write reflinks when the filesystem supports them; other platforms copy files normally.")
+    print("Linux and macOS use copy-on-write clones when the filesystem supports them; other platforms copy files normally.")
     if not confirm("I confirm the source VM is OFFLINE; create this clone?"):
         return
     print("Cloning; large disk images can take a while...")
@@ -2821,7 +2881,7 @@ def settings_menu(settings: dict, path: Path) -> None:
     elif selection == "8":
         remember_terminal_configuration(settings)
         previous = settings["terminal_profiles"]["em34xx"]
-        executable = ask("em34xx Qt executable", previous.get("command") or EM34XX_DEFAULT_EXECUTABLE)
+        executable = ask("em34xx executable", previous.get("command") or EM34XX_DEFAULT_EXECUTABLE)
         auto = ask("Auto-launch em34xx after IPL? (y/n)", "y" if previous.get("auto_launch", True) else "n").lower()
         if auto not in {"y", "n"}:
             raise ValueError("Enter y or n")

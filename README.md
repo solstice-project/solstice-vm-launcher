@@ -4,16 +4,18 @@ Solstice VM Manager is a desktop and text-based management application for the S
 
 The desktop uses PySide6; the portable text launcher uses Python's standard library. Both share VM directories, settings and management services.
 
-> **[What's new — December 2026](docs/WHATS_NEW.md):** recent Solstice 0.6.1 hardware, networking, diagnostics and TWX1 integration.
+> **[What's new in v0.2.0](docs/WHATS_NEW.md):** macOS management, guided emulator builds and native desktop integration.
 
 ## Platform support
 
-> **Linux is the primary supported and tested platform. macOS and Windows support is limited, experimental, and a work in progress.** Not all features in the table below are available or validated on every host.
+See the [macOS compatibility matrix](docs/MACOS_COMPATIBILITY.md) for Intel and Apple silicon validation targets and upstream requirements.
+
+> **Linux is the primary fully featured platform. macOS has expanded support in v0.2.0, with Intel MacBook acceptance testing and automated Intel and Apple silicon checks. Windows remains experimental.** Not every feature is available or validated on every host.
 
 | Host platform | Current status |
 | --- | --- |
 | Linux (Ubuntu) | Primary development and validation platform; recommended for the full management workflow. |
-| macOS | Experimental. Native Intel Tahoe launcher startup, emulator and em34xx builds, D Manual IPL to the LIC console, and the terminal front panel have been demonstrated. Live media management in the manager, native process verification, automatic builds, networking and full guest installation still need work or validation. Apple silicon has not been validated in this installation. See the [macOS installation guide](docs/MACOS_INSTALL.md). |
+| macOS | Guided builds, native app and console integration, VM management, live media, vmnet configuration and process monitoring. Intel MacBook acceptance testing completed; fresh setup, managed builds and live tape control explicitly verified. Apple silicon has automated host tests, not end-to-end guest validation. See the [macOS installation guide](docs/MACOS_INSTALL.md). |
 | Windows | Experimental and under active development. Feature parity with Linux is not established; consult the roadmap and use the native Solstice tools for workflows not yet supported by the manager. |
 
 Use private working copies of disk and tape images when evaluating experimental host support. Unsupported or unverified operations may be disabled deliberately to protect running guests and archival media.
@@ -26,15 +28,15 @@ Use private working copies of disk and tape images when evaluating experimental 
 | IPL and consoles | A/B/C/D IPL, normal/manual keyswitch, preflight checks, detached operation, repeat last IPL, 5250ng, tn5250, custom clients, managed em34xx and TTerm profiles, optional automatic console launch, plain Telnet for own-code twinax and an embedded native Control Panel |
 | Hardware | Guided and advanced offline configuration, native validation, expanded CISC memory, private disks including B10 6105-020, own-code 2507/6140 profiles, optional firmware, B10 panel and experimental 6152 SDLC |
 | Media | Integrated tape and optical workspace, searchable library, tape contents inspection, blank tapes, ordered local media sets, live mount/change/eject and explicit optical or tape D IPL |
-| Diagnostics | Live logs, session and build provenance, SRC lookup, offline AS/400 hardware reference, optional Linux host-process monitoring and console previews |
-| Builds | Automatically maintained upstream Solstice and QA runner on Linux, custom build registration, per-VM selection, update logs and rollback |
+| Diagnostics | Live logs, session and build provenance, SRC lookup, offline AS/400 hardware reference, optional Linux/macOS host-process monitoring and console previews |
+| Builds | Automatically maintained upstream Solstice on Linux and macOS, Linux QA runner, custom build registration, per-VM selection, update logs and rollback |
 | Remote operation | SSH host discovery, verified offline publication, reviewed systemd installation and lifecycle controls, remote hardware/disk configuration, live tape and CD-ROM changes, direct LAN consoles and printer viewing |
 | QA and networking | Native QA pack discovery, validation, execution and retained VM import; Linux TAP provisioning and existing bridge selection |
 | Desktop customization | Seven appearance themes, customizable columns, grouped toolbar and right-click actions |
 
 Features depend on the selected emulator build and guest release. Native configuration validation is not proof of a successful IPL. The manager does not supply licensed IBM operating systems, firmware or installation media.
 
-## Quick start (Ubuntu / Linux and experimental macOS)
+## Quick start (Ubuntu / Linux and macOS)
 
 Ensure Git is available (`sudo apt install git` on Ubuntu if needed). On macOS, install Python 3.11+ with venv support first (see the [macOS guide](docs/MACOS_INSTALL.md)). Install the manager once:
 
@@ -46,9 +48,9 @@ cd solstice-vm-launcher
 
 The installer checks for Python 3.11+ and its setup support, offers to install missing Ubuntu/Debian packages with sudo (only after confirmation), and installs the manager as your normal user. Initial setup requires Internet access. On other Linux distributions, provide Python 3.11+ with venv support using your package manager. Do not run the entire installer with sudo.
 
-On macOS, the installer uses the existing local environment, requires no Homebrew or sudo, and offers to configure PATH for zsh if needed. Open a new terminal after accepting that option. No macOS application bundle is installed.
+On macOS, the installer uses the existing local environment, requires no Homebrew or sudo, and offers to configure PATH for zsh if needed. Open a new terminal after accepting that option. The installer also creates `~/Applications/Solstice VM Manager.app`. Keep the checkout in place.
 
-On Linux, open **Solstice VM Manager** from the application menu, or on either platform type:
+Open **Solstice VM Manager** from the Linux application menu or the macOS Applications folder in your home directory. On either platform you can also type:
 
 ```bash
 solstice-vm-manager
@@ -71,18 +73,18 @@ Application settings use General, Emulator, Console / Terminal, Monitoring and P
 ### First run
 
 1. Choose your VM root (default `~/solstice-vms`) and media library (default `~/src/solstice/media`).
-2. On Linux, if no executable is found, choose **Yes — install and build Solstice (recommended)**. After saving setup, the manager checks Git, Rust/Cargo and the C compiler/linker, offers to install missing Ubuntu/Debian packages with your explicit approval, then downloads and compiles Solstice with a live log. If automatic package installation is unavailable, it provides a terminal command and a recheck option. Choose an existing executable or defer instead if preferred. Managed builds require network access and a compatible Rust toolchain. The upstream source is public; the manager does not store Git credentials.
+2. On Linux or macOS, if no executable is found, choose **Yes — install and build Solstice (recommended)**. After saving setup, the manager checks Git, Rust/Cargo and the C compiler/linker, offers to install missing Ubuntu/Debian packages with your explicit approval on Linux or explains missing Apple tools/Rust on macOS, then downloads and compiles Solstice with a live log. If automatic package installation is unavailable, it provides a terminal command and a recheck option. Choose an existing executable or defer instead if preferred. Managed builds require network access and a compatible Rust toolchain. The upstream source is public; the manager does not store Git credentials.
 3. Configure an external TN5250 client (including [5250ng or tn5250](docs/GUI_USER_GUIDE.md#5250ng-and-tn5250), managed em34xx or TTerm profiles) and optionally enable automatic console launch after IPL, or skip console setup until later.
 4. Import a stopped VM, or use **Create** to configure a blank machine and select your own authorized installation media.
 5. Review the hardware and preflight checks before IPL. Use an unused console port and unique guest network identity.
 
-Host TAP provisioning, managed emulator builds, QA execution, several process checks and remote deployment workflows require Linux. For experimental macOS installation, see the [Homebrew-free guide](docs/MACOS_INSTALL.md).
+Host TAP provisioning, emergency Force Stop, managed QA execution and remote publishing require Linux. macOS vmnet connectivity requires upstream support and authorization. See the [Homebrew-free guide](docs/MACOS_INSTALL.md).
 
 ## Documentation
 
 - [What's new](docs/WHATS_NEW.md) — recent merged updates and compatibility guidance.
 
-- [Native macOS installation without Homebrew](docs/MACOS_INSTALL.md) — experimental Intel Tahoe build walkthrough and known limitations.
+- [Native macOS installation without Homebrew](docs/MACOS_INSTALL.md) — native installation walkthrough and known limitations.
 - [Feature list and user guide](docs/VM_MANAGER_GUIDE.md) — overview and everyday workflows.
 - [Desktop GUI user guide](docs/GUI_USER_GUIDE.md) — detailed controls, hardware, media, networking, QA and remote workflows.
 - [Text launcher reference](docs/TEXT_USER_GUIDE.md) — portable menu-based workflows and configuration.
@@ -120,4 +122,4 @@ Solstice VM Manager is available under the [MIT License](LICENSE). The separate 
 
 ## Development status
 
-The project is maintained in the [Solstice Project organization](https://github.com/solstice-project). The feature list above describes merged functionality at the documentation review baseline, not unmerged experiments. Native macOS and Windows support, remote ordered media sets/blank tapes and integrated offline disk exploration are in development. See the roadmap for scope and limitations.
+The project is maintained in the [Solstice Project organization](https://github.com/solstice-project). The feature list above describes merged functionality at the documentation review baseline, not unmerged experiments. Windows support, further macOS validation, remote ordered media sets/blank tapes and integrated offline disk exploration are in development. See the roadmap for scope and limitations.

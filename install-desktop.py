@@ -139,6 +139,43 @@ def offer_macos_path(command):
     print(f"Then run {APP_ID}, or use {command} directly.")
 
 
+def install_bundle(root, python, applications):
+    import ctypes
+    import plistlib
+    name = "Solstice VM Manager"
+    target = applications / (name + ".app")
+    applications.mkdir(parents=True, exist_ok=True)
+    identifier = "org.solstice-project.vm-manager"
+    replacing = target.exists()
+    if target.is_symlink() or (replacing and not (target / "Contents/.solstice-managed").is_file()):
+        print(f"Keeping unrelated application at {target}", file=sys.stderr)
+        return None
+    with tempfile.TemporaryDirectory(dir=applications, prefix=".solstice-") as temporary:
+        staged = Path(temporary) / target.name
+        contents = staged / "Contents"
+        binary = contents / "MacOS" / APP_ID
+        binary.parent.mkdir(parents=True)
+        resources = contents / "Resources"
+        resources.mkdir()
+        shutil.copyfile(root / "solstice-manager.icns", resources / "Solstice.icns")
+        (contents / ".solstice-managed").touch()
+        (contents / "Info.plist").write_bytes(plistlib.dumps(dict(
+            CFBundleIdentifier=identifier, CFBundleName=name, CFBundleDisplayName=name,
+            CFBundlePackageType="APPL", CFBundleExecutable=APP_ID,
+            CFBundleIconFile="Solstice.icns", CFBundleVersion="1",
+            NSHighResolutionCapable=True)))
+        command = shlex.join([str(python), str(root / "launch.py")])
+        binary.write_text("#!/bin/sh\nexport PATH=\"$HOME/.cargo/bin:/usr/local/bin:$PATH\"\n"
+                          + 'exec ' + command + ' "$@"\n')
+        binary.chmod(0o755)
+        # Publish the complete bundle atomically. Never merge directories.
+        libc = ctypes.CDLL(None, use_errno=True)
+        if libc.renamex_np(os.fsencode(staged), os.fsencode(target), 2 if replacing else 4):
+            code = ctypes.get_errno()
+            raise OSError(code, os.strerror(code), str(target))
+    return target
+
+
 def install():
     macos = sys.platform == "darwin"
     if not macos and not sys.platform.startswith("linux"):
@@ -155,7 +192,12 @@ def install():
     if macos:
         if command:
             offer_macos_path(command)
-        print("macOS command-line launcher installed; no Linux desktop files are created.")
+        if (root / "solstice-manager.icns").is_file():
+            bundle = install_bundle(root, python, Path.home() / "Applications")
+            if bundle:
+                print(f"Open {bundle} in Finder or Spotlight. Drag it to the Dock for quick access.")
+        else:
+            print("Application icon missing. Only command-line setup is available.", file=sys.stderr)
         return
     data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
     apps = data / "applications"

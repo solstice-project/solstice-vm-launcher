@@ -1,6 +1,10 @@
 """Safe, offline tests for live Solstice virtual-tape management."""
 
 from pathlib import Path
+import os
+import subprocess
+import sys
+import time
 import struct
 import tempfile
 import unittest
@@ -25,7 +29,7 @@ class MediaManagerTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.base = Path(self.temp.name)
+        self.base = Path(self.temp.name).resolve()
         self.root = self.base / "vms"
         self.root.mkdir()
         self.media = self.base / "media"
@@ -185,6 +189,99 @@ class MediaManagerTests(unittest.TestCase):
                 self.assertRaisesRegex(ValueError, "Tape state changed"):
             media.mount_tape(empty, self.tape, [empty], self.media, "/opt/solstice")
         command.assert_not_called()
+
+
+class DarwinMediaVerificationTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.base = Path(self.temp.name).resolve()
+        self.vm = self.base / "VM with spaces"
+        self.vm.mkdir()
+        self.exe = self.base / "custom build" / "solstice"
+        self.exe.parent.mkdir()
+        self.exe.touch()
+        self.args = [os.fsencode(self.exe), b"boot", os.fsencode(self.vm), b"--ipl", b"A"]
+        self.settings = {"solstice": "/other/solstice",
+                         "builds": {"Custom": str(self.exe)},
+                         "vm_builds": {str(self.vm): {"build": "Custom", "executable": str(self.exe)}}}
+
+    def test_darwin_args_preserve_spaces_and_ignore_environment(self):
+        raw = (struct.pack("=i", len(self.args)) + os.fsencode(self.exe) +
+               b"\x00\x00\x00" + b"\x00".join(self.args) + b"\x00ENV=ignored\x00")
+        self.assertEqual(media._darwin_argv(raw), self.args)
+        for malformed in (b"", raw[:8], struct.pack("=i", 90000) + raw[4:],
+                          struct.pack("=i", len(self.args)) + b"/exe\x00one\x00two"):
+            self.assertEqual(media._darwin_argv(malformed), [])
+
+    def test_darwin_exact_boot_identity(self):
+        with mock.patch.object(media, "_darwin_process_path", return_value=self.exe), \
+                mock.patch.object(media, "_darwin_process_argv", return_value=self.args):
+            self.assertEqual(media.darwin_process_executable(42, self.vm, {self.exe}), str(self.exe))
+            self.assertEqual(media.darwin_process_executable(42, self.vm, set()), "")
+            self.assertEqual(media.darwin_process_executable(42, self.base, {self.exe}), "")
+
+    def test_darwin_rejects_unverified_argv_and_changed_process(self):
+        for args in ([], [b"solstice", b"media", os.fsencode(self.vm)],
+                     [b"solstice", b"boot", b"VM with spaces"],
+                     [b"solstice", b"boot", os.fsencode(self.vm / "wrong")]):
+            with self.subTest(args=args), \
+                    mock.patch.object(media, "_darwin_process_path", return_value=self.exe), \
+                    mock.patch.object(media, "_darwin_process_argv", return_value=args):
+                self.assertEqual(media.darwin_process_executable(42, self.vm, {self.exe}), "")
+        with mock.patch.object(media, "_darwin_process_path", side_effect=[self.exe, None]), \
+                mock.patch.object(media, "_darwin_process_argv", return_value=self.args):
+            self.assertEqual(media.darwin_process_executable(42, self.vm, {self.exe}), "")
+
+    def test_darwin_recorded_custom_build_and_stale_pid_fallback(self):
+        self.settings["sessions"] = [{"vm": str(self.vm), "pid": 42, "executable": str(self.exe)}]
+        with mock.patch.object(media.sys, "platform", "darwin"), \
+                mock.patch.object(media, "machine_state", return_value="running"), \
+                mock.patch.object(media, "darwin_process_executable", return_value=str(self.exe)) as verify, \
+                mock.patch.object(media, "_darwin_pids") as scan:
+            self.assertEqual(media.running_executable(self.settings, self.vm), str(self.exe))
+            verify.assert_called_once_with(42, self.vm, {self.exe}, panel=False)
+            scan.assert_not_called()
+        with mock.patch.object(media.sys, "platform", "darwin"), \
+                mock.patch.object(media, "machine_state", return_value="running"), \
+                mock.patch.object(media, "darwin_process_executable", side_effect=["", str(self.exe)]), \
+                mock.patch.object(media, "_darwin_pids", return_value=[43]):
+            self.assertEqual(media.running_executable(self.settings, self.vm), str(self.exe))
+
+    def test_darwin_unregistered_or_ambiguous_and_stopped_fail_closed(self):
+        with mock.patch.object(media.sys, "platform", "darwin"), \
+                mock.patch.object(media, "machine_state", return_value="running"), \
+                mock.patch.object(media, "_darwin_pids", return_value=[42, 43]), \
+                mock.patch.object(media, "darwin_process_executable", return_value=str(self.exe)):
+            self.assertEqual(media.running_executable(self.settings, self.vm), "")
+        with mock.patch.object(media.sys, "platform", "darwin"), \
+                mock.patch.object(media, "machine_state", return_value="stopped"), \
+                mock.patch.object(media, "_darwin_pids") as scan:
+            self.assertEqual(media.running_executable(self.settings, self.vm), "")
+            scan.assert_not_called()
+
+    @unittest.skipUnless(sys.platform == "darwin", "requires native macOS process APIs")
+    def test_native_darwin_process_probe(self):
+        # Harmless stand-in for a boot process, with spaces in the VM name.
+        # No Solstice executable, guest image, or VM lock is needed.
+        (self.base / "boot").write_text("import time; time.sleep(20)\n")
+        child = subprocess.Popen([sys.executable, "boot", str(self.vm)], cwd=self.base)
+        try:
+            deadline = time.monotonic() + 5
+            match = ""
+            while time.monotonic() < deadline and child.poll() is None:
+                executable = media._darwin_process_path(child.pid)
+                if executable:
+                    match = media.darwin_process_executable(child.pid, self.vm, {executable})
+                    if match:
+                        break
+                time.sleep(0.05)
+            self.assertTrue(match, "Native process path/argv verification failed")
+            self.assertEqual(media.darwin_process_executable(child.pid, self.base, {Path(match)}), "")
+            self.assertIn(child.pid, media._darwin_pids())
+        finally:
+            child.terminate()
+            child.wait(timeout=5)
 
 
 if __name__ == "__main__":

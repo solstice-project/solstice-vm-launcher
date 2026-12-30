@@ -17,7 +17,7 @@ class DesktopInstallerTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.root = Path(tmp.name)
+        self.root = Path(tmp.name).resolve()
         self.env = self.root / ".venv"
         self.python = self.env / "bin/python"
         (self.root / "requirements-gui.txt").write_text("PySide6>=6.6,<7\n")
@@ -92,6 +92,7 @@ class DesktopInstallerTests(unittest.TestCase):
         self.assertTrue(command.is_symlink())
         self.assertEqual(target.read_text(), "keep")
 
+    @patch.object(installer.sys, "platform", "linux")
     def test_desktop_entry_uses_shared_launch_script(self):
         (self.root / "solstice_gui.py").touch()
         (self.root / "launch.py").touch()
@@ -177,6 +178,7 @@ class DesktopInstallerTests(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "python.org"):
                 installer.ensure_environment(self.root)
 
+    @patch.object(installer.sys, "platform", "linux")
     def test_missing_venv_support_reports_ubuntu_command(self):
         with patch.object(installer.subprocess, "run", side_effect=subprocess.CalledProcessError(1, ["python", "-m", "venv"])):
             with self.assertRaisesRegex(SystemExit, "sudo apt install python3-venv"):

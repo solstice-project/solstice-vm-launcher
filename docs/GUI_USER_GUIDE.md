@@ -328,6 +328,8 @@ The GUI displays a bounded **last 256 KiB** of a log. Searching finds text only 
 
 Use the normal OS/400 shutdown procedure from the 5250 session. Allow disk and tape operations to complete and verify that Solstice has exited before cloning, changing hardware, or working with its disk files.
 
+On macOS, [Force Stop stays disabled](MAC_stop.md) even for a verified running VM. Use orderly guest shutdown.
+
 **Force Stop** is an emergency-only action for hung VMs on Linux with pidfd support. Select the running VM, click Force Stop, and confirm the named VM, PID and executable. It immediately sends SIGKILL to the uniquely verified Solstice process holding that VM's lock, then checks process exit and lock release. It is equivalent to an abrupt power failure: unsaved work or disk data may be lost or corrupted. Use normal OS/400 shutdown whenever possible. If identity or lock ownership cannot be verified, the action refuses to send a signal. Closing the GUI, closing a terminal window, or archiving a VM does **not** shut down the guest.
 
 ---
@@ -743,8 +745,9 @@ the guest's Ethernet cable. This changes the guest link through
 `solstice lan DIR up` or `solstice lan DIR down`. A reconnect restores the
 underlying wire's link state, which may itself be down. The action requires the
 running build to advertise the command and the VM to have a wire. On macOS,
-launch the VM from the current Manager session so it can identify the running
-executable. Remote live cable control remains a host-side operation. See the
+the manager can reattach after restart when the kernel executable path and
+absolute boot arguments match a recorded or uniquely registered VM process.
+See the [vmnet checklist](MAC_network.md). Remote live cable control remains a host-side operation. See the
 tagged [configuration reference](https://github.com/solstice-project/solstice/blob/v0.6.1/docs/configuration.md#the-schema)
 and [running guide](https://github.com/solstice-project/solstice/blob/v0.6.1/docs/running.md#solstice-panel-media-lan-debug-dis).
 
@@ -896,14 +899,16 @@ QT_QPA_PLATFORM=offscreen python -m unittest discover -v
 Test operations that create/boot VMs against **disposable copies**, not the preservation originals. These automated tests cannot establish that OS/400 itself IPLs successfully on a particular Solstice build.
 
 
-## Optional Linux host process monitoring
+## Optional Linux and macOS host process monitoring
 
 Enable **Settings → Enable live VM process monitoring**. Defaults: two-second samples, five minutes of in-memory history. CPU, memory, and storage I/O display can be selected independently. Use **Columns → Host CPU %** to show or hide the sortable CPU column. The dedicated **Performance** tab shows the selected running VM’s CPU history, 60-second average, resident host memory, storage read/write rates and process uptime. The VM host CPU summary totals available samples (hover to see coverage).
 
-100% represents one logical host CPU core, so multithreaded processes can exceed 100%. This is not OS/400 CPU utilization or proof of useful guest progress. Storage rates use Linux process read_bytes/write_bytes: cached reads, delayed writes and guest logical I/O may differ. Stopped VMs show a dash in the CPU column; running VMs show Disabled, Sampling…, or Unavailable until a numeric reading is available. The Performance tab remains accessible even when monitoring is disabled, with a shortcut to Settings. The first sample establishes a baseline. Only verified boot processes holding their VM lock are sampled. No guest commands, trace logging, or new dependencies are required. History is discarded when a VM stops, restarts, or monitoring is disabled or reconfigured. Settings are local to the desktop configuration.
+100% represents one logical host CPU core, so multithreaded processes can exceed 100%. This is not OS/400 CPU utilization or proof of useful guest progress. Storage rates use Linux process read_bytes/write_bytes: cached reads, delayed writes and guest logical I/O may differ. Stopped VMs show a dash in the CPU column; running VMs show Disabled, Sampling…, or Unavailable until a numeric reading is available. The Performance tab remains accessible even when monitoring is disabled, with a shortcut to Settings. The first sample establishes a baseline. Linux checks lock ownership. macOS checks running state, executable, boot arguments and process start time. Its storage rates use kernel disk I/O counters. A dash means unavailable, including during baseline sampling. No guest commands, trace logging, or new dependencies are required. History is discarded when a VM stops, restarts, or monitoring is disabled or reconfigured. Settings are local to the desktop configuration.
 
 
 ## Removable media and optical D IPL
+
+See the [macOS live optical checklist](MAC_optical.md). A repeated mounted path makes the next position ambiguous. Select the intended disc explicitly.
 
 The IPL dialog offers tape and optical fields according to the VM's configured drives, not its model name. On a VM with both drives, choose **D IPL source: Tape or Optical**. Only that source is passed to Solstice for D IPL, preventing a remembered tape from taking precedence over the installation disc. For A/B/C IPL, both can be attached. Use an existing ISO/UDF disc image (plain or gzip/bzip2 compressed). The selected Solstice executable must support the declared hardware; native preflight remains authoritative. No optical drive is added automatically to existing CISC machines.
 
@@ -923,7 +928,7 @@ For a confirmed stopped VM, **Mount for IPL**, **Change for IPL**, and **Clear I
 
 ### Rename and build provenance
 
-Rename VM is available for stopped Linux VMs, including protected templates. It changes the inventory directory name, preserves the lineage ID and protection, and migrates launcher archive, boot, build preference and session log paths. Historical launch commands are retained. External terminal profiles, external absolute references and other applications are not renamed. Absolute self-references in chassis or symbolic links are refused; use normal relative paths. Do not rename during an external backup or another management operation.
+Rename VM is available for stopped Linux and macOS VMs, including protected templates. It changes the inventory directory name, preserves the lineage ID and protection, and migrates launcher archive, boot, build preference and session log paths. Historical launch commands are retained. External terminal profiles, external absolute references and other applications are not renamed. Absolute self-references in chassis or symbolic links are refused; use normal relative paths. Do not rename during an external backup or another management operation.
 
 Builds shows the binary version, branch, embedded build-script timestamp (UTC) and commit. Select a build for file modification time, compiler, profile, dirty marker, QA runner availability, source checkout comparison and last use of the executable path. Refresh metadata after rebuilding. Check upstream queries the canonical upstream main without fetching or changing the checkout; ahead/behind counts require both revisions locally. Compare builds and Copy info support diagnostics; notes are saved with Apply. Missing/older binaries may have unknown metadata. The launcher executes registered binaries with --version and caches by file identity. The Sessions tab records the inspected executable SHA-256, embedded stamp, machine and clock configuration for new GUI/TUI launches; old sessions and QA-internal IPLs are not retroactively populated. The fingerprint is a pre-launch observation, not a cryptographic attestation of the running process. Do not rebuild during launch.
 

@@ -228,7 +228,7 @@ def stage_startup_media(settings_path, vm, kind, operation, image=None):
 
 def adjacent_volume(paths, mounted, direction):
     """No filename-based ordering or automatic wraparound."""
-    if direction not in (-1, 1) or not mounted or mounted not in paths:
+    if direction not in (-1, 1) or not mounted or paths.count(mounted) != 1:
         return None
     index = paths.index(mounted) + direction
     return paths[index] if 0 <= index < len(paths) else None
@@ -285,8 +285,126 @@ def process_executable(pid, vm, allowed, proc_root=Path("/proc"), *, panel=False
         return ""
 
 
+def _darwin_argv(data):
+    """Decode KERN_PROCARGS2: argc, executable path, padding, argv, environment."""
+    if len(data) < 4:
+        return []
+    argc = struct.unpack_from("=i", data)[0]
+    if not 2 <= argc <= len(data):
+        return []
+    _, separator, rest = data[4:].partition(b"\x00")
+    if not separator:
+        return []
+    fields = rest.lstrip(b"\x00").split(b"\x00", argc)
+    # Require a terminator for every argument and never consume environment
+    # entries beyond argc. Paths containing spaces remain single arguments.
+    return fields[:argc] if len(fields) == argc + 1 else []
+
+
+def _darwin_process_path(pid):
+    """Get the kernel-reported executable path, not the display name in ps."""
+    import ctypes
+    try:
+        proc = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
+        proc.proc_pidpath.argtypes = [ctypes.c_int, ctypes.c_void_p, ctypes.c_uint32]
+        proc.proc_pidpath.restype = ctypes.c_int
+        buf = ctypes.create_string_buffer(4096)  # PROC_PIDPATHINFO_MAXSIZE
+        if proc.proc_pidpath(pid, buf, len(buf)) > 0 and buf.value:
+            return Path(os.fsdecode(buf.value)).resolve(strict=True)
+    except (OSError, AttributeError, ValueError, RuntimeError):
+        pass
+    return None
+
+
+def _darwin_process_argv(pid):
+    """Get exact arguments from XNU; fail closed if the OS denies access."""
+    import ctypes
+    try:
+        libc = ctypes.CDLL(None, use_errno=True)
+        sysctl = libc.sysctl
+        sysctl.argtypes = [ctypes.POINTER(ctypes.c_int), ctypes.c_uint,
+                           ctypes.c_void_p, ctypes.POINTER(ctypes.c_size_t),
+                           ctypes.c_void_p, ctypes.c_size_t]
+        sysctl.restype = ctypes.c_int
+        # CTL_KERN, KERN_PROCARGS2, PID (XNU sys/sysctl.h).
+        mib = (ctypes.c_int * 3)(1, 49, pid)
+        size = ctypes.c_size_t()
+        if sysctl(mib, len(mib), None, ctypes.byref(size), None, 0) != 0:
+            return []
+        if not 4 <= size.value <= 4 * 1024 * 1024:
+            return []
+        buf = ctypes.create_string_buffer(size.value)
+        if sysctl(mib, len(mib), buf, ctypes.byref(size), None, 0) != 0:
+            return []
+        return _darwin_argv(buf.raw[:size.value])
+    except (OSError, AttributeError, ValueError, OverflowError):
+        return []
+
+
+def darwin_process_executable(pid, vm, allowed, *, panel=False):
+    """Verify a macOS boot process from its kernel path and unambiguous argv."""
+    if type(pid) is not int or not 0 < pid <= 2**31 - 1:
+        return ""
+    try:
+        executable = _darwin_process_path(pid)
+        if executable not in allowed or not executable.is_file():
+            return ""
+        args = _darwin_process_argv(pid)
+        verb = args[1]
+        if verb != b"boot" and not (panel and verb in (b"plugin", b"pluginpanel")):
+            return ""
+        index = 3 if verb == b"pluginpanel" and args[2] == b"--boot" else 2
+        target = Path(os.fsdecode(args[index]))
+        # Launcher boots always pass an absolute VM directory. Do not guess
+        # another process's cwd for terminal launches with relative arguments.
+        if not target.is_absolute() or target.resolve(strict=True) != vm.resolve():
+            return ""
+        if _darwin_process_path(pid) != executable:
+            return ""
+        return str(executable)
+    except (OSError, ValueError, IndexError, RuntimeError):
+        return ""
+
+
+def _darwin_pids():
+    try:
+        result = subprocess.run(["/bin/ps", "-axo", "pid="], capture_output=True,
+                                text=True, check=True, timeout=5)
+        return [int(line.strip()) for line in result.stdout.splitlines()
+                if line.strip().isdecimal()]
+    except (OSError, subprocess.SubprocessError):
+        return []
+
+
+def _darwin_running_executable(settings, vm, *, panel=False):
+    """Use recorded launches first; otherwise discover a unique registered boot."""
+    import shutil
+    if machine_state(vm) != "running":
+        return ""
+    for session in reversed(settings.get("sessions", [])):
+        if session.get("vm") != str(vm) or not session.get("executable"):
+            continue
+        executable = Path(session["executable"]).expanduser().resolve()
+        match = darwin_process_executable(session.get("pid"), vm, {executable}, panel=panel)
+        if match:
+            return match if machine_state(vm) == "running" else ""
+    preference = settings.get("vm_builds", {}).get(str(vm), {})
+    paths = [settings.get("solstice"), *settings.get("builds", {}).values()]
+    if isinstance(preference, dict):
+        paths.append(preference.get("executable"))
+    allowed = {Path(shutil.which(p) or p).expanduser().resolve()
+               for p in paths if isinstance(p, str) and p}
+    if not allowed:
+        return ""
+    matches = [match for pid in _darwin_pids()
+               if (match := darwin_process_executable(pid, vm, allowed, panel=panel))]
+    return matches[0] if len(matches) == 1 and machine_state(vm) == "running" else ""
+
+
 def running_executable(settings: dict, vm: Path, *, panel=False) -> str:
     vm = Path(vm).resolve()
+    if sys.platform == "darwin":
+        return _darwin_running_executable(settings, vm, panel=panel)
     if not sys.platform.startswith("linux"):
         return "" if settings.get("builds") or settings.get("vm_builds") else settings.get("solstice", "")
     # Verify recorded processes first. A PID alone is not enough.
@@ -325,6 +443,13 @@ class StopTarget:
     start_ticks: str
 
 
+def emergency_stop_unavailable():
+    if sys.platform == "darwin":
+        return ("Force Stop is disabled on macOS. A numeric PID can be reused "
+                "between verification and signaling. Use guest shutdown.")
+    return "Emergency stop requires Linux with pidfd support."
+
+
 def emergency_stop_supported():
     import signal
     return (sys.platform.startswith("linux") and hasattr(os, "pidfd_open")
@@ -359,7 +484,7 @@ def emergency_stop_target(settings, vm, proc_root=Path("/proc")):
     """Find exactly one verified boot process holding the selected VM lock."""
     import shutil
     if not emergency_stop_supported():
-        raise ValueError("Emergency stop requires Linux with pidfd support.")
+        raise ValueError(emergency_stop_unavailable())
     vm = Path(vm).resolve()
     if machine_state(vm) != "running":
         raise ValueError("VM is not confirmed running; refresh the inventory.")
@@ -392,7 +517,7 @@ def emergency_stop(settings, vm, expected, timeout=10):
     import time
     vm = Path(vm).resolve()
     if not emergency_stop_supported():
-        raise ValueError("Emergency stop requires Linux with pidfd support.")
+        raise ValueError(emergency_stop_unavailable())
     # Open the stable process handle before rechecking its identity.
     fd = os.pidfd_open(expected.pid)
     try:

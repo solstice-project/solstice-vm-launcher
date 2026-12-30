@@ -6,12 +6,7 @@ successful launch of Solstice VM Manager on an Intel Mac running macOS Tahoe
 needed for this installation. Homebrew was present but its Intel support
 warning and permissions error prompted use of independent tool distributions.
 
-This is an experimental installation guide, not a declaration of full macOS
-support. Linux remains the primary tested platform. The initial validation
-covered launcher startup and native compilation. Subsequent testing reached
-the IBM LIC console during a B10 V1R1M2 D Manual IPL, using native em34xx
-and the terminal front panel. Full OS/400 installation and feature parity
-remain unverified. Both macOS and Windows manager support are work in progress.
+This guide includes the original Intel Tahoe build notes and the v0.2.0 guided installer. Fresh installation, automatic Solstice compilation and live tape changes were explicitly confirmed on an Intel MacBook, and the maintainer completed integrated macOS acceptance testing. Automated checks pass on Intel and Apple silicon. Full Apple silicon guest operation, specific guest releases and network entitlements are not guaranteed; Linux remains the primary fully featured host.
 
 ## 1. Check the development environment
 
@@ -66,6 +61,8 @@ around an obsolete SDK.
 
 ## 2. Install Rust and build Solstice
 
+For guided installation choose **Install and build Solstice** in first-run setup. Follow the prerequisite report and recheck after installing tools. The manual build below is optional. See [update and rollback checks](MAC_builds.md).
+
 Use [Rustup](https://rustup.rs/) rather than a package manager:
 
 ```sh
@@ -117,14 +114,12 @@ cd solstice-vm-launcher
 solstice-vm-manager
 ```
 
-If PATH was just configured, open a new terminal or run `export PATH="$PATH:$HOME/.local/bin"` in the current terminal. Alternatively, launch with `~/.local/bin/solstice-vm-manager` or `.venv/bin/python launch.py` from the checkout. For an existing installation, rerun `./install.sh` or `solstice-vm-manager --repair` to install missing GUI dependencies without recreating the environment. No native macOS app bundle is installed.
+If PATH was just configured, open a new terminal or run `export PATH="$PATH:$HOME/.local/bin"` in the current terminal. Alternatively, launch with `~/.local/bin/solstice-vm-manager` or `.venv/bin/python launch.py` from the checkout. For an existing installation, rerun `./install.sh` or `solstice-vm-manager --repair` to install missing GUI dependencies without recreating the environment. Open `~/Applications/Solstice VM Manager.app` from Finder, Spotlight or the Dock. Keep the checkout in place. See [bundle verification and repair](MAC_bundle.md).
 
 In Settings, use the existing/manual emulator executable
 `~/src/solstice/crates/target/release/solstice` (expand the home directory
 if entering an absolute path). The default VM root is `~/solstice-vms`.
-Choose the media library appropriate to the installation. The managed
-upstream build/update service is Linux-only at this documentation baseline;
-build or update Solstice manually on macOS.
+Choose the media library appropriate to the installation. Alternatively choose a managed build during setup. Use native Rust for the Mac architecture (aarch64-apple-darwin on Apple silicon).
 
 The text launcher can be started with `python3 solstice_launcher.py`.
 
@@ -258,9 +253,11 @@ Use `t` to load a tape and `q` to close the panel without stopping the VM.
 The native CLI also supports `media DIR --tape load PATH` and `media DIR status`.
 Only change media when the guest is ready. During the initial Intel test,
 the manager showed “Running executable or session not verified” and disabled
-live mounting. Its non-Linux executable selection fails closed when custom
-or per-VM build selections are present. The native terminal panel is a
-workaround, not a reason to weaken the manager's verification checks.
+live mounting. The manager now verifies the running macOS process using its kernel-reported
+executable path and exact boot arguments, including custom or per-VM builds.
+If it cannot verify the running process and session (for example, a terminal
+boot with a relative VM path), live mounting remains disabled. The native
+terminal panel remains available.
 
 The native Cocoa frontend accepts an `.em34xx` profile file as a
 command-line argument. If the app is installed in Applications, its actual
@@ -270,13 +267,7 @@ Select that executable in the manager's Console / Terminal settings when
 testing managed em34xx profiles. Do not select the app directory itself as
 an executable.
 
-The current manager defaults to a Linux-style em34xx executable and profile
-directory; the Cocoa frontend normally uses
-`~/Library/Application Support/em34xx/` (with profiles in `profiles/`).
-Both support the `EM34XX_USER_DIR` override. Profile generation, correct
-directory discovery, external console focus, and launching multiple consoles
-need macOS-specific validation; a shared override may help with testing but
-does not constitute a complete integration fix.
+The manager searches Applications, ~/Applications, ~/src/em34xx/build and its release directory, then PATH. Profiles use `~/Library/Application Support/em34xx/profiles` unless EM34XX_USER_DIR is set. See [console checks](MAC_console.md).
 
 A manual first test can use an em34xx profile configured for a running
 Solstice VM's loopback console host and port. Keep external network listeners
@@ -291,15 +282,17 @@ working media and orderly shutdown procedures.
 | em34xx ROM import and console connection | Working console observed at LIC screen; unit test results not recorded |
 | Guest IPL | D Manual IPL on B10 reached 1988 LIC console; full V1R1M2 installation not yet verified |
 | Native terminal front panel | Working; tape changes available |
-| Manager live media mounting | Disabled during Intel test; process/session verification requires macOS work |
-| Guest shutdown and remaining media operations | Not yet validated |
-| Automatic console integration and profile discovery | Not yet validated |
-| macOS networking (vmnet) and guest LAN/SNA | Not yet validated |
-| Managed emulator updates, QA runner, process monitoring, remote service installation | Linux-oriented; not validated on macOS |
-| Native manager application bundle/installer, Apple silicon | Not yet validated by this installation |
+| Manager live media mounting | Passed on Intel MacBook: live tape mount and eject |
+| Guest shutdown and optical media operations | Included in Intel acceptance checklist; native optical fixture tests pass; individual guest results not recorded |
+| Automatic console integration and profile discovery | Implemented; native profile/focus fixtures pass |
+| macOS networking (vmnet) and guest LAN/SNA | Configuration and cable-control tests pass; guest connectivity depends on upstream and authorization |
+| Managed emulator build and update | Fresh managed build explicitly verified on Intel; full update/rollback across revisions not separately recorded |
+| Process monitoring | Native counter tests pass |
+| Managed QA and remote publishing | Linux-only |
+| Native application bundle/installer | Intel integrated acceptance completed; native bundle fixture tests pass on both architectures |
+| Apple silicon | Native automated checks passed; end-to-end guest acceptance pending |
 
-No emulator or manager source changes were needed to obtain the reported
-builds. Exact successful source commit IDs, final SDK version and full test
+No emulator source patches were needed for the reported builds. Exact successful source commit IDs, final SDK version and full test
 logs were not captured in this report. Record them in subsequent validation
 runs. The commands document the working procedure and the observed dependency
 fixes; they are not a separately executed clean-room installer test.

@@ -69,7 +69,7 @@ class NetworkTests(unittest.TestCase):
 
     def test_system38_snapshot_compatibility_warning_is_conditional_and_read_only(self):
         with tempfile.TemporaryDirectory() as temp:
-            vm = Path(temp)
+            vm = Path(temp).resolve()
             cfg = {"machine": {"model": "S38", "image": "s38"}}
             self.assertEqual(net.snapshot_compatibility_checks(vm, cfg), [])
             storage = vm / "storage"
@@ -86,7 +86,7 @@ class NetworkTests(unittest.TestCase):
 
     def test_system38_auxiliary_preflight_accepts_single_actuator_and_is_read_only(self):
         with tempfile.TemporaryDirectory() as temp:
-            vm = Path(temp)
+            vm = Path(temp).resolve()
             (vm / "chassis.toml").write_text('[machine]\nmodel = "S38"\nimage = "s38"\n')
             storage = vm / "storage"
             storage.mkdir()
@@ -103,7 +103,7 @@ class NetworkTests(unittest.TestCase):
 
     def test_system38_auxiliary_preflight_warns_about_conflicts(self):
         with tempfile.TemporaryDirectory() as temp:
-            vm = Path(temp)
+            vm = Path(temp).resolve()
             storage = vm / "storage"
             storage.mkdir()
             for name in ("3370-C0.img", "3370-2-C1.img", "9332-C5.img"):
@@ -188,7 +188,7 @@ class NetworkTests(unittest.TestCase):
 
     def test_native_validator_rejects_old_build(self):
         with tempfile.TemporaryDirectory() as temp:
-            vm = Path(temp)
+            vm = Path(temp).resolve()
             chassis = vm / "chassis.toml"
             chassis.write_text('[machine]\nmodel = "B10"\n')
             with patch("solstice_network.subprocess.run",
@@ -208,7 +208,7 @@ class NetworkTests(unittest.TestCase):
 
     def test_preflight_reports_native_rejection(self):
         with tempfile.TemporaryDirectory() as temp:
-            vm = Path(temp)
+            vm = Path(temp).resolve()
             (vm / "chassis.toml").write_text('[machine]\nmodel = "B10"\n')
             rejected = net.Check("ERROR", "Native chassis", "B10 rejected")
             with patch("solstice_launcher.is_executable", return_value=True), \
@@ -223,7 +223,7 @@ class NetworkTests(unittest.TestCase):
 
     def test_optical_preflight_uses_configured_drive(self):
         with tempfile.TemporaryDirectory() as temp:
-            vm = Path(temp)
+            vm = Path(temp).resolve()
             disc = vm / "install.iso"
             disc.touch()
             cfg = {"machine": {"model": "D02"}, "optical": {"type": "6320-002"}}

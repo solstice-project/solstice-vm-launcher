@@ -1,5 +1,20 @@
 # What's new in Solstice VM Manager
 
+## December 30, 2026 — v0.2.0 macOS parity
+
+- Guided macOS Solstice download, build, update, provenance and rollback using native Apple tools and Rust, without mandatory Homebrew.
+- Native Finder/Dock application in your home Applications folder; CLI and repair remain available.
+- Cocoa em34xx discovery, managed profiles and verified existing-session focus.
+- Safe offline rename/delete and APFS copy-on-write cloning with a normal-copy fallback.
+- vmnet shared/host-only/bridged validation and live LAN cable reattachment.
+- Native per-VM CPU, memory, disk I/O and uptime.
+- Verified running executable and session for live tape/optical media, including ordered sets.
+- Dedicated Printer Output workspace remains available.
+
+The maintainer completed Intel MacBook acceptance testing, explicitly confirming fresh installation, guided builds and live tape mount/eject. Combined CI passed on Ubuntu, Intel macOS and Apple silicon. Apple silicon end-to-end guest operation is not yet established. Emergency Force Stop, managed QA execution and remote VM publishing remain Linux-only; the app bundle references its checkout and is not notarized.
+
+See the [macOS compatibility matrix](MACOS_COMPATIBILITY.md) for limitations and [installation guide](MACOS_INSTALL.md) for setup.
+
 ## December 26, 2026 — Solstice 0.6.1 integration
 
 This update brings a substantial set of AS/400 hardware, networking and

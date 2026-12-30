@@ -1,4 +1,4 @@
-"""Read-only Linux host activity for verified Solstice boot processes."""
+"""Read-only Linux and macOS host activity for verified Solstice boot processes."""
 from collections import deque
 from dataclasses import dataclass
 import os
@@ -79,8 +79,52 @@ def allowed_executables(settings, vm):
     paths = [settings.get("solstice"), *settings.get("builds", {}).values()]
     paths += [s.get("executable") for s in settings.get("sessions", [])
               if s.get("vm") == str(vm.resolve())]
+    preference = settings.get("vm_builds", {}).get(str(vm.resolve()), {})
+    if isinstance(preference, dict):
+        paths.append(preference.get("executable"))
     return {Path(shutil.which(p) or p).expanduser().resolve()
             for p in paths if isinstance(p, str) and p}
+
+
+def supported():
+    return sys.platform.startswith("linux") or sys.platform == "darwin"
+
+
+def mac_usage(pid, io):
+    """Darwin sys/resource.h rusage_info_v2. CPU and start are Mach ticks."""
+    import ctypes as c
+
+    class Usage(c.Structure):
+        _fields_ = [("uuid", c.c_uint8 * 16), ("user", c.c_uint64),
+                    ("system", c.c_uint64), ("events", c.c_uint64 * 4),
+                    ("resident", c.c_uint64), ("footprint", c.c_uint64),
+                    ("start", c.c_uint64), ("exit_and_children", c.c_uint64 * 7),
+                    ("reads", c.c_uint64), ("writes", c.c_uint64)]
+
+    libc = c.CDLL(None)
+    data = Usage()
+    scale = (c.c_uint32 * 2)()
+    libc.mach_absolute_time.restype = c.c_uint64
+    if (libc.mach_timebase_info(c.byref(scale)) or not scale[1]
+            or libc.proc_pid_rusage(pid, 2, c.byref(data)) or not data.start):
+        raise OSError("Process counters unavailable")
+    seconds = scale[0] / scale[1] / 1e9
+    return Snapshot(pid, data.start, time.monotonic(), (data.user + data.system) * seconds,
+                    data.resident, data.reads if io else None, data.writes if io else None,
+                    (libc.mach_absolute_time() - data.start) * seconds)
+
+
+def mac_snapshot(pid, vm, allowed, io):
+    if not media.darwin_process_executable(pid, vm, allowed):
+        return None
+    try:
+        first = mac_usage(pid, io)
+        if (media.darwin_process_executable(pid, vm, allowed)
+                and mac_usage(pid, False).start == first.start):
+            return first
+    except (OSError, AttributeError):
+        pass
+    return None
 
 
 def verified_snapshot(pid, vm, allowed, proc_root, io=True):
@@ -113,6 +157,15 @@ class Monitor:
         allowed = allowed_executables(settings, vm)
         if not allowed:
             return None
+        if sys.platform == "darwin" and self.proc_root == Path("/proc"):
+            if media.machine_state(vm) != "running":
+                return None
+            old = self.previous.get(vm)
+            if old and (snap := mac_snapshot(old.pid, vm, allowed, io)) and snap.start == old.start:
+                return snap
+            matches = [s for pid in media._darwin_pids()
+                       if (s := mac_snapshot(pid, vm, allowed, io))]
+            return matches[0] if len(matches) == 1 else None
         old = self.previous.get(vm)
         pids = ([old.pid] if old else []) + [
             s.get("pid") for s in reversed(settings.get("sessions", []))
@@ -137,7 +190,7 @@ class Monitor:
         return matches[0] if len(matches) == 1 else None
 
     def sample(self, settings, running, history_seconds=300, io=True):
-        running = set(running) if sys.platform.startswith("linux") else set()
+        running = set(running) if supported() else set()
         for vm in set(self.previous) | set(self.history):
             if vm not in running:
                 self.previous.pop(vm, None)
