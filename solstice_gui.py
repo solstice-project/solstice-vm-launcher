@@ -5770,6 +5770,7 @@ class Manager(QMainWindow):
         self.update_log_path = None
         self.update_log_dialog = None
         self.update_failure = None
+        self._create_after_build = False
         self.worker = None
         # Independent workers, keyed by canonical local VM directory. The
         # general management worker remains serialized for settings/media writes.
@@ -6261,6 +6262,21 @@ class Manager(QMainWindow):
                 self.update_log_dialog.output.setPlainText(worker.failure)
         worker.deleteLater()
         self.refresh()
+        if self._create_after_build:
+            self._create_after_build = False
+            if self.update_failure:
+                self.statusBar().showMessage("Solstice build failed. Review the build log, then try Create again.")
+            else:
+                self.resume_creation_after_build()
+
+    def resume_creation_after_build(self):
+        # Do not interrupt another management operation or silently change a
+        # selected custom build while the managed compiler was running.
+        if (self.worker is None and QApplication.activeModalWidget() is None
+                and self.build()[0] == "Default" and core.is_executable(self.build()[1])):
+            self.create()
+        else:
+            self.statusBar().showMessage("Solstice build finished. Select an available build and choose Create again.")
 
     def rollback_upstream(self):
         try:
@@ -7359,12 +7375,87 @@ class Manager(QMainWindow):
         else:
             self.callback(result)
 
+    def request_creation_build(self, build):
+        name, executable = build
+        managed = name == "Default" and updater.supported()
+        running = managed and self.update_worker is not None
+        dialog = QMessageBox(self)
+        dialog.setWindowTitle("Solstice emulator required")
+        dialog.setIcon(QMessageBox.Icon.Information)
+        dialog.setTextFormat(Qt.TextFormat.PlainText)
+        dialog.setText("A working Solstice emulator is needed to create a blank VM.")
+        details = (f"Selected build: {name}\nExecutable: {executable or 'Not configured'}\n\n"
+                   "Solstice validates and initializes VM files. No VM has been created.")
+        if running:
+            details += "\n\nA managed build is already running. Continue when it is ready, or choose an existing executable."
+        elif managed:
+            details += ("\n\nBuild upstream Solstice from source and use it as the managed default, "
+                        "or choose an existing executable. Building requires Git, Rust/Cargo, "
+                        "upstream build prerequisites and network access.")
+        else:
+            details += "\n\nChoose an available registered build or configure an existing Solstice executable."
+        dialog.setInformativeText(details)
+        build_button = None
+        if managed:
+            build_button = dialog.addButton("Continue when ready" if running else "Build Solstice and continue",
+                                            QMessageBox.ButtonRole.ActionRole)
+        existing = dialog.addButton("Choose existing build…", QMessageBox.ButtonRole.ActionRole)
+        cancel = dialog.addButton("Cancel", QMessageBox.ButtonRole.RejectRole)
+        dialog.setDefaultButton(cancel)
+        dialog.exec()
+        if build_button is not None and dialog.clickedButton() == build_button:
+            return "managed"
+        if dialog.clickedButton() == existing:
+            return "existing"
+        return "cancel"
+
     def create(self):
         try:
-            d = NativeDialog(self, self.settings, self.build())
+            if self.worker is not None:
+                return
+            self._create_after_build = False
+            self.settings = core.load_settings(self.path)
+            build = self.build()
+            if not core.is_executable(build[1]):
+                action = self.request_creation_build(build)
+                if action == "existing":
+                    self.manage_builds()
+                    self.settings = core.load_settings(self.path)
+                    build = self.build()
+                    if not core.is_executable(build[1]):
+                        self.statusBar().showMessage("Select an available Solstice build, then choose Create again.")
+                        return
+                elif action == "managed":
+                    # The initial build may have finished while the prompt was open.
+                    self.settings = core.load_settings(self.path)
+                    build = self.build()
+                    if build[0] != "Default":
+                        return
+                    if not core.is_executable(build[1]):
+                        if not updater.supported():
+                            return
+                        # Choosing managed Solstice explicitly authorizes following
+                        # upstream. Keep any fallback path and all other settings.
+                        if not self.settings["follow_upstream"]:
+                            self.settings["follow_upstream"] = True
+                            core.save_settings(self.path, self.settings)
+                            self.settings = core.load_settings(self.path)
+                        build = self.build()
+                        if not core.is_executable(build[1]):
+                            self._create_after_build = True
+                            if self.update_worker is None:
+                                self.update_upstream(force=True)
+                            self.open_update_logs()
+                            return
+                else:
+                    return
+            self._create_after_build = False
+            d = NativeDialog(self, self.settings, build)
             if not d.run():
                 return
             v = d.values()
+            if not core.is_executable(v["executable"]):
+                raise ValueError("The selected Solstice executable became unavailable. Choose Create again to configure a build; no VM was created.")
             declaration = hw.chassis(v["model"], v["memory"], v["disks"], v["tape_type"], v["console"], v["port"], v["printer"], v["lan"], v["environment"], own_code=v["own_code"],
                                      controller_position=v["controller_position"], cable_device=v["cable_device"],
                                      cable_port=v["cable_port"], lan_adapter=v["lan_adapter"])
