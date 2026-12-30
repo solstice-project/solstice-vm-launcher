@@ -81,6 +81,125 @@ class DesktopTests(unittest.TestCase):
             self.app.processEvents()
         self.assertIsNone(window.preview_worker)
 
+    def creation_without_emulator(self):
+        self.settings.update(solstice="", follow_upstream=False, auto_update=False)
+        core.save_settings(self.settings_path, self.settings)
+        window = gui.Manager(self.settings_path)
+        self.addCleanup(self.dispose_widget, window)
+        return window
+
+    def test_create_missing_emulator_cancel_leaves_settings_and_vms_unchanged(self):
+        window = self.creation_without_emulator()
+        before = self.settings_path.read_bytes()
+        with patch.object(window, "request_creation_build", return_value="cancel") as prompt, \
+                patch.object(window, "update_upstream") as update, \
+                patch.object(gui, "NativeDialog") as dialog, patch.object(window, "job") as job:
+            window.create()
+        prompt.assert_called_once_with(("Default", ""))
+        update.assert_not_called()
+        dialog.assert_not_called()
+        job.assert_not_called()
+        self.assertEqual(self.settings_path.read_bytes(), before)
+        self.assertEqual(core.list_vms(self.root), [self.vm])
+
+    def test_create_existing_emulator_opens_wizard_without_build(self):
+        window = gui.Manager(self.settings_path)
+        self.addCleanup(self.dispose_widget, window)
+        with patch.object(window, "request_creation_build") as prompt, \
+                patch.object(window, "update_upstream") as update, \
+                patch.object(gui, "NativeDialog") as dialog:
+            dialog.return_value.run.return_value = False
+            window.create()
+        prompt.assert_not_called()
+        update.assert_not_called()
+        dialog.assert_called_once()
+        self.assertEqual(dialog.call_args.args[2], ("Default", sys.executable))
+
+    def test_create_can_configure_existing_emulator(self):
+        window = self.creation_without_emulator()
+
+        def choose_existing():
+            settings = core.load_settings(self.settings_path)
+            settings["solstice"] = sys.executable
+            core.save_settings(self.settings_path, settings)
+
+        with patch.object(window, "request_creation_build", return_value="existing"), \
+                patch.object(window, "manage_builds", side_effect=choose_existing), \
+                patch.object(window, "update_upstream") as update, \
+                patch.object(gui, "NativeDialog") as dialog:
+            dialog.return_value.run.return_value = False
+            window.create()
+        update.assert_not_called()
+        dialog.assert_called_once()
+        self.assertEqual(dialog.call_args.args[2], ("Default", sys.executable))
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "managed updates are Linux-only")
+    def test_create_builds_missing_emulator_and_resumes_wizard(self):
+        window = self.creation_without_emulator()
+        ready = []
+
+        def fake_update(path, progress, *, force=False, log_opened=None):
+            ready.append(True)
+            return "Updated — test"
+
+        with patch.object(gui.updater, "active_executable", side_effect=lambda path: Path(sys.executable) if ready else None), \
+                patch.object(gui.updater, "update", side_effect=fake_update) as update, \
+                patch.object(window, "request_creation_build", return_value="managed"), \
+                patch.object(window, "open_update_logs") as logs, \
+                patch.object(gui, "NativeDialog") as dialog:
+            dialog.return_value.run.return_value = False
+            window.create()
+            dialog.assert_not_called()
+            logs.assert_called_once()
+            self.assertTrue(window._create_after_build)
+            worker = window.update_worker
+            self.assertTrue(worker.wait(5000))
+            self.app.processEvents()
+            self.assertIsNone(window.update_worker)
+            update.assert_called_once()
+            self.assertTrue(update.call_args.kwargs["force"])
+            dialog.assert_called_once()
+            self.assertEqual(dialog.call_args.args[2], ("Default", sys.executable))
+            self.assertFalse(window._create_after_build)
+            self.assertTrue(core.load_settings(self.settings_path)["follow_upstream"])
+            self.assertFalse(core.load_settings(self.settings_path)["auto_update"])
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "managed updates are Linux-only")
+    def test_create_failed_emulator_build_does_not_create_vm(self):
+        window = self.creation_without_emulator()
+        with patch.object(gui.updater, "active_executable", return_value=None), \
+                patch.object(gui.updater, "update", side_effect=RuntimeError("Missing Cargo")), \
+                patch.object(window, "request_creation_build", return_value="managed"), \
+                patch.object(window, "open_update_logs"), \
+                patch.object(gui, "NativeDialog") as dialog, patch.object(window, "job") as job:
+            window.create()
+            worker = window.update_worker
+            self.assertTrue(worker.wait(5000))
+            self.app.processEvents()
+        dialog.assert_not_called()
+        job.assert_not_called()
+        self.assertFalse(window._create_after_build)
+        self.assertIn("Missing Cargo", window.update_failure)
+        self.assertEqual(core.list_vms(self.root), [self.vm])
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "managed updates are Linux-only")
+    def test_create_waits_for_existing_emulator_build_without_restarting_it(self):
+        window = self.creation_without_emulator()
+        window.update_worker = object()
+        try:
+            with patch.object(gui.updater, "active_executable", return_value=None), \
+                    patch.object(window, "request_creation_build", return_value="managed"), \
+                    patch.object(window, "open_update_logs") as logs, \
+                    patch.object(window, "update_upstream") as update, \
+                    patch.object(gui, "NativeDialog") as dialog:
+                window.create()
+            logs.assert_called_once()
+            update.assert_not_called()
+            dialog.assert_not_called()
+            self.assertTrue(window._create_after_build)
+        finally:
+            window.update_worker = None
+
     @unittest.skipUnless(sys.platform.startswith("linux"), "managed updates are Linux-only")
     def test_upstream_live_log_and_completion(self):
         window = gui.Manager(self.settings_path)

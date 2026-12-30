@@ -570,7 +570,9 @@ The tabs are primarily inspectors. Use toolbar actions to change configuration o
 
 ### New: create a blank VM
 
-Choose **New** to open **Create native AS/400**. Important fields include:
+Choose **New** to open **Create native AS/400**. A working Solstice executable is required to initialize and validate new VM files. If the selected build is unavailable, the manager first offers to choose an existing build or cancel. On Linux, when the Default build is selected, you can also choose **Build Solstice and continue** to download and compile upstream Solstice (Git, Rust/Cargo, network access and upstream build prerequisites are required). If a managed build is already running, choose **Continue when ready** instead. The manager shows the build log and opens the creation wizard after a successful build, provided no other operation or modal dialog is active. If the build fails, review its log and try again. No VM is created until a working executable is available and you finish the creation wizard.
+
+Important fields include:
 
 - **Target OS/400**: a recommended configuration profile, or **Manual**. This is an intention, not proof that OS/400 is installed.
 - **System model**, **Memory (MB)**, **Console type**, **Console port** and **VM name**.
