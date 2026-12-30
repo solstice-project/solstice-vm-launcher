@@ -6627,8 +6627,8 @@ class Manager(QMainWindow):
             ("Hardware", (("Hardware", self.pages["Hardware"]),)),
             ("Media", (("Media", self.media_page),)),
             ("Storage", (("Storage", self.pages["Storage"]),)),
-            ("Diagnostics", (("Live Logs", self.logs_page), ("Performance", self.activity_page),
-                             ("Printer Output", self.printer_page))),
+            ("Printer Output", (("Printer Output", self.printer_page),)),
+            ("Diagnostics", (("Live Logs", self.logs_page), ("Performance", self.activity_page))),
             ("History", (("Sessions", self.pages["Sessions"]), ("Lineage", self.pages["Lineage"]),
                          ("Notes", self.pages["Notes"]))),
         )

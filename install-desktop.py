@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install a freedesktop launcher using this checkout's virtual environment."""
+"""Install a user launcher on Linux or macOS using this checkout's virtual environment."""
 import os
 from pathlib import Path
 import shutil
@@ -10,6 +10,8 @@ import sys
 
 APP_ID = "solstice-vm-manager"
 COMMAND_MARKER = "# Managed by the Solstice VM Manager desktop installer"
+PATH_MARKER = "# Solstice VM Manager: user commands"
+PATH_EXPORT = 'export PATH="$PATH:$HOME/.local/bin"'
 
 
 def desktop_quote(value):
@@ -40,9 +42,10 @@ def ensure_environment(root):
         try:
             subprocess.run([sys.executable, "-m", "venv", str(env)], check=True)
         except (OSError, subprocess.CalledProcessError) as exc:
-            raise SystemExit("Could not create .venv. On Ubuntu, install Python venv support "
-                             "with: sudo apt install python3-venv\n"
-                             "Then run this installer again.") from exc
+            hint = ("On macOS, install Python 3.11+ with venv support from python.org."
+                    if sys.platform == "darwin" else
+                    "On Ubuntu, install Python venv support with: sudo apt install python3-venv")
+            raise SystemExit(f"Could not create .venv. {hint}\nThen run this installer again.") from exc
     else:
         print(f"Using existing virtual environment: {env}", flush=True)
 
@@ -58,7 +61,9 @@ def ensure_environment(root):
         try:
             subprocess.run([str(python), "-m", "ensurepip", "--upgrade"], check=True)
         except (OSError, subprocess.CalledProcessError) as exc:
-            raise SystemExit("Could not install pip in .venv. On Ubuntu, install python3-venv and retry.") from exc
+            hint = ("Install a supported Python with ensurepip from python.org and retry."
+                    if sys.platform == "darwin" else "On Ubuntu, install python3-venv and retry.")
+            raise SystemExit(f"Could not install pip in .venv. {hint}") from exc
     print("Checking GUI requirements (existing compatible packages are retained)…", flush=True)
     try:
         subprocess.run(pip + ["--disable-pip-version-check", "install", "--no-input",
@@ -85,7 +90,7 @@ def install_command(root, python, directory):
         except (OSError, UnicodeError):
             owned = False
         if not owned:
-            print(f"Keeping existing command {command}; use the application menu or python3 launch.py.", file=sys.stderr)
+            print(f"Keeping existing command {command}; use the checkout directly with .venv/bin/python launch.py.", file=sys.stderr)
             return None
     contents = "#!/bin/sh\n" + COMMAND_MARKER + "\nexec " + shlex.join([str(python), str(root / "launch.py")]) + ' "$@"\n'
     fd, temporary = tempfile.mkstemp(prefix="." + APP_ID + "-", dir=directory)
@@ -99,16 +104,59 @@ def install_command(root, python, directory):
     return command
 
 
+def offer_macos_path(command):
+    """Offer a narrow, idempotent zsh PATH change, never edit shell files silently."""
+    print(f"Installed {command}")
+    found = shutil.which(APP_ID)
+    if found:
+        if Path(found).resolve() == command.resolve():
+            print(f"Run {APP_ID} from any directory.")
+        else:
+            print(f"Another {APP_ID} is already on PATH at {found}; use {command} explicitly.")
+        return
+    if Path(os.environ.get("SHELL", "")).name == "zsh":
+        rc = Path(os.environ.get("ZDOTDIR") or Path.home()) / ".zshrc"
+        try:
+            if rc.is_symlink() or (rc.exists() and not rc.is_file()):
+                print(f"Keeping existing shell configuration {rc} unchanged.")
+            else:
+                existing = rc.read_text(encoding="utf-8") if rc.exists() else ""
+                if PATH_EXPORT in existing.splitlines():
+                    print(f"PATH is already configured in {rc}; open a new terminal.")
+                elif sys.stdin.isatty():
+                    try:
+                        answer = input(f"Add ~/.local/bin to PATH in {rc} for future zsh sessions? [y/N] ")
+                    except EOFError:
+                        answer = ""
+                    if answer.strip().lower() in ("y", "yes"):
+                        with rc.open("a", encoding="utf-8") as stream:
+                            stream.write(("" if not existing or existing.endswith("\n") else "\n")
+                                         + "\n" + PATH_MARKER + "\n" + PATH_EXPORT + "\n")
+                        print(f"Updated {rc}. Open a new terminal to use the command.")
+        except (OSError, UnicodeError) as exc:
+            print(f"Could not update {rc}: {exc}", file=sys.stderr)
+    print(f"For this terminal, run: {PATH_EXPORT}")
+    print(f"Then run {APP_ID}, or use {command} directly.")
+
+
 def install():
-    if not sys.platform.startswith("linux"):
-        raise SystemExit("This installer is intended for Linux desktops.")
+    macos = sys.platform == "darwin"
+    if not macos and not sys.platform.startswith("linux"):
+        raise SystemExit("This installer supports Linux and macOS.")
     root = Path(__file__).resolve().parent
     gui = root / "solstice_gui.py"
-    if not gui.is_file() or not (root / "launch.py").is_file() or not (root / "solstice-manager.svg").is_file():
+    if not gui.is_file() or not (root / "launch.py").is_file() or (not macos and not (root / "solstice-manager.svg").is_file()):
         raise SystemExit("Incomplete checkout: missing launch script, GUI or icon.")
-    ensure_environment(root)
-    python = Path(sys.executable).resolve()
+    env_python = ensure_environment(root)
+    # The macOS command uses the verified environment directly, even when
+    # python3 on PATH changes. Do not resolve away the venv executable path.
+    python = env_python if macos else Path(sys.executable).resolve()
     command = install_command(root, python, Path.home() / ".local/bin")
+    if macos:
+        if command:
+            offer_macos_path(command)
+        print("macOS command-line launcher installed; no Linux desktop files are created.")
+        return
     data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
     apps = data / "applications"
     icons = data / "icons/hicolor/scalable/apps"

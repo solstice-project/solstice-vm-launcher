@@ -107,18 +107,17 @@ The executable is at `~/src/solstice/crates/target/release/solstice`.
 
 ## 3. Install and launch Solstice VM Manager
 
-The desktop installer is intended for Linux; use a checkout-local Python
-environment and start the GUI directly on macOS.
+The shared installer supports macOS command-line installation without Homebrew or sudo. It checks Python 3.11+ and creates or reuses the checkout-local environment, synchronizes GUI requirements, and installs the `solstice-vm-manager` command in `~/.local/bin`. When using zsh and the directory is not on PATH, it offers to update your shell configuration with your approval.
 
 ```sh
 cd ~/src
 git clone https://github.com/solstice-project/solstice-vm-launcher.git
 cd solstice-vm-launcher
-python3 -m venv .venv
-.venv/bin/python -m pip install --upgrade pip
-.venv/bin/python -m pip install -r requirements-gui.txt
-.venv/bin/python solstice_gui.py
+./install.sh
+solstice-vm-manager
 ```
+
+If PATH was just configured, open a new terminal or run `export PATH="$PATH:$HOME/.local/bin"` in the current terminal. Alternatively, launch with `~/.local/bin/solstice-vm-manager` or `.venv/bin/python launch.py` from the checkout. For an existing installation, rerun `./install.sh` or `solstice-vm-manager --repair` to install missing GUI dependencies without recreating the environment. No native macOS app bundle is installed.
 
 In Settings, use the existing/manual emulator executable
 `~/src/solstice/crates/target/release/solstice` (expand the home directory

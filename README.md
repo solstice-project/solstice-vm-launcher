@@ -34,9 +34,9 @@ Use private working copies of disk and tape images when evaluating experimental 
 
 Features depend on the selected emulator build and guest release. Native configuration validation is not proof of a successful IPL. The manager does not supply licensed IBM operating systems, firmware or installation media.
 
-## Quick start (Ubuntu / Linux)
+## Quick start (Ubuntu / Linux and experimental macOS)
 
-On Ubuntu / Linux, ensure Git is available (`sudo apt install git` if needed). Install the manager once:
+Ensure Git is available (`sudo apt install git` on Ubuntu if needed). On macOS, install Python 3.11+ with venv support first (see the [macOS guide](docs/MACOS_INSTALL.md)). Install the manager once:
 
 ```bash
 git clone https://github.com/solstice-project/solstice-vm-launcher.git
@@ -46,7 +46,9 @@ cd solstice-vm-launcher
 
 The installer checks for Python 3.11+ and its setup support, offers to install missing Ubuntu/Debian packages with sudo (only after confirmation), and installs the manager as your normal user. Initial setup requires Internet access. On other Linux distributions, provide Python 3.11+ with venv support using your package manager. Do not run the entire installer with sudo.
 
-Open **Solstice VM Manager** from the application menu, or type:
+On macOS, the installer uses the existing local environment, requires no Homebrew or sudo, and offers to configure PATH for zsh if needed. Open a new terminal after accepting that option. No macOS application bundle is installed.
+
+On Linux, open **Solstice VM Manager** from the application menu, or on either platform type:
 
 ```bash
 solstice-vm-manager
