@@ -84,6 +84,32 @@ else:
         self.assertEqual(self.calls()[-1], ["python3", str(self.root / "install-desktop.py")])
         self.assertFalse(any(call[:2] == ["sudo", str(self.root / "install-desktop.py")] for call in self.calls()))
 
+    def test_macos_ready_python_never_calls_sudo(self):
+        self.fake("uname", "print('Darwin')")
+        self.ready.touch()
+        result = self.run_installer()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(any(c[0] == "sudo" for c in self.calls()))
+        self.assert_user_install()
+
+    def test_macos_missing_python_support_does_not_offer_apt(self):
+        self.fake("uname", "print('Darwin')")
+        result = self.run_installer("yes")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("python.org", result.stderr)
+        self.assertFalse(any(c[0] == "sudo" for c in self.calls()))
+
+    def test_macos_reuses_existing_python_even_without_system_python(self):
+        self.fake("uname", "print('Darwin')")
+        (self.bin / "python3").unlink()
+        python = self.root / ".venv/bin/python"
+        python.parent.mkdir(parents=True)
+        self.fake(python, 'record("existing-python")')
+        result = self.run_installer()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.calls()[-1], ["existing-python", str(self.root / "install-desktop.py")])
+        self.assertFalse(any(c[0] == "sudo" for c in self.calls()))
+
     def test_ready_python_never_calls_sudo(self):
         self.ready.touch()
         result = self.run_installer()

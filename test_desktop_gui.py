@@ -1630,7 +1630,9 @@ class DesktopTests(unittest.TestCase):
         self.assertEqual(window.overview_summary.values["Target OS"].text(), "Unknown")
         self.assertIn(str(self.vm), window.pages["Overview"].toPlainText())
         self.assertTrue(window.pages["Overview"].isHidden())
-        self.assertEqual(window.workspace_bar.count(), 7)
+        self.assertEqual([window.workspace_bar.tabText(i) for i in range(window.workspace_bar.count())],
+                         ["Overview", "Control Panel", "Hardware", "Media", "Storage",
+                          "Printer Output", "Diagnostics", "History"])
         self.assertTrue(window.tabs.tabBar().isHidden())
         for group_index, (name, pages) in enumerate(window.workspace_groups):
             window.workspace_bar.setCurrentIndex(group_index)
@@ -1643,10 +1645,21 @@ class DesktopTests(unittest.TestCase):
                 window.workspace_view.setCurrentIndex(index)
                 self.assertIs(window.tabs.currentWidget(), page)
         window.tabs.setCurrentWidget(window.printer_page)
-        self.assertEqual(window.workspace_bar.tabText(window.workspace_bar.currentIndex()), "Diagnostics")
+        self.assertEqual(window.workspace_bar.tabText(window.workspace_bar.currentIndex()), "Printer Output")
         self.assertEqual(window.workspace_view.currentText(), "Printer Output")
+        self.assertTrue(window.workspace_view.isHidden())
+        self.assertEqual(window.printer_output.target, self.vm)
+        window.workspace_bar.setCurrentIndex(6)
+        self.assertIs(window.tabs.currentWidget(), window.logs_page)
+        self.assertEqual([window.workspace_view.itemText(i) for i in range(window.workspace_view.count())],
+                         ["Live Logs", "Performance"])
+        self.assertFalse(window.workspace_view.isHidden())
+        window.workspace_bar.setCurrentIndex(5)
+        self.assertIs(window.tabs.currentWidget(), window.printer_page)
+        self.assertTrue(window.workspace_view.isHidden())
         window.search.setText("no-matching-vm")
         self.assertIsNone(window.overview_summary.vm)
+        self.assertIsNone(window.printer_output.target)
         self.assertEqual(window.overview_summary.values["Machine model"].text(), "—")
         self.assertFalse(window.overview_summary.folder.isEnabled())
 

@@ -1,4 +1,6 @@
 import importlib.util
+import io
+from contextlib import redirect_stdout
 from pathlib import Path
 import subprocess
 import sys
@@ -105,6 +107,75 @@ class DesktopInstallerTests(unittest.TestCase):
         self.assertIn("launch.py", desktop)
         self.assertNotIn(".venv/bin/python", desktop)
         self.assertTrue((self.root / ".local/bin" / installer.APP_ID).is_file())
+
+    def test_macos_installs_command_using_venv_without_freedesktop_files(self):
+        (self.root / "solstice_gui.py").touch()
+        (self.root / "launch.py").touch()
+        self.make_env()
+        data = self.root / "data"
+        with patch.object(installer, "__file__", str(self.root / "install-desktop.py")), \
+             patch.object(installer.sys, "platform", "darwin"), \
+             patch.object(installer.Path, "home", return_value=self.root), \
+             patch.object(installer, "ensure_environment", return_value=self.python) as ensure, \
+             patch.dict(installer.os.environ, {"XDG_DATA_HOME": str(data)}), \
+             patch.object(installer, "offer_macos_path") as path_offer:
+            installer.install()
+        command = self.root / ".local/bin" / installer.APP_ID
+        ensure.assert_called_once_with(self.root)
+        path_offer.assert_called_once_with(command)
+        self.assertIn(str(self.python), command.read_text())
+        self.assertFalse(data.exists())
+
+    def test_macos_path_offer_is_opt_in_and_idempotent(self):
+        rc = self.root / ".zshrc"
+        rc.write_text("# existing shell settings")
+        command = self.root / ".local/bin" / installer.APP_ID
+        env = {"SHELL": "/bin/zsh", "ZDOTDIR": str(self.root)}
+        with patch.dict(installer.os.environ, env), \
+             patch.object(installer.shutil, "which", return_value=None), \
+             patch.object(installer.sys.stdin, "isatty", return_value=True), \
+             patch("builtins.input", side_effect=["n", "yes"]) as ask, \
+             redirect_stdout(io.StringIO()):
+            installer.offer_macos_path(command)
+            self.assertEqual(rc.read_text(), "# existing shell settings")
+            installer.offer_macos_path(command)
+            self.assertEqual(rc.read_text().count(installer.PATH_EXPORT), 1)
+            installer.offer_macos_path(command)
+            self.assertEqual(ask.call_count, 2)
+        self.assertTrue(rc.read_text().startswith("# existing shell settings\n"))
+        self.assertEqual(rc.read_text().count(installer.PATH_MARKER), 1)
+
+    def test_macos_path_noninteractive_or_existing_command_does_not_edit_shell(self):
+        rc = self.root / ".zshrc"
+        command = self.root / ".local/bin" / installer.APP_ID
+        env = {"SHELL": "/bin/zsh", "ZDOTDIR": str(self.root)}
+        with patch.dict(installer.os.environ, env), \
+             patch.object(installer.shutil, "which", return_value=None) as which, \
+             patch.object(installer.sys.stdin, "isatty", return_value=False), \
+             patch("builtins.input") as ask, redirect_stdout(io.StringIO()):
+            installer.offer_macos_path(command)
+            which.return_value = str(command)
+            installer.offer_macos_path(command)
+        ask.assert_not_called()
+        self.assertFalse(rc.exists())
+
+    def test_macos_path_does_not_follow_symlinked_shell_config(self):
+        target = self.root / "existing-config"
+        target.write_text("keep")
+        (self.root / ".zshrc").symlink_to(target)
+        with patch.dict(installer.os.environ, {"SHELL": "/bin/zsh", "ZDOTDIR": str(self.root)}), \
+             patch.object(installer.shutil, "which", return_value=None), \
+             patch.object(installer.sys.stdin, "isatty", return_value=True), \
+             patch("builtins.input") as ask, redirect_stdout(io.StringIO()):
+            installer.offer_macos_path(self.root / ".local/bin" / installer.APP_ID)
+        ask.assert_not_called()
+        self.assertEqual(target.read_text(), "keep")
+
+    def test_macos_missing_venv_support_does_not_suggest_apt(self):
+        with patch.object(installer.sys, "platform", "darwin"), \
+             patch.object(installer.subprocess, "run", side_effect=subprocess.CalledProcessError(1, ["python", "-m", "venv"])):
+            with self.assertRaisesRegex(SystemExit, "python.org"):
+                installer.ensure_environment(self.root)
 
     def test_missing_venv_support_reports_ubuntu_command(self):
         with patch.object(installer.subprocess, "run", side_effect=subprocess.CalledProcessError(1, ["python", "-m", "venv"])):

@@ -1,21 +1,22 @@
 #!/bin/sh
-# Install the Linux desktop manager without exposing its private Python setup.
+# Install the Linux/macOS manager without exposing its private Python setup.
 set -eu
 
 if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
-    printf '%s\n' "Usage: ./install.sh" "Installs missing Ubuntu/Debian Python prerequisites only with your approval, then installs Solstice VM Manager for your user."
+    printf '%s\n' "Usage: ./install.sh" "Installs Solstice VM Manager for your user on Linux or macOS. On Ubuntu/Debian, offers missing Python prerequisites with approval."
     exit 0
 fi
 if [ "$#" -ne 0 ]; then
     echo "Usage: ./install.sh" >&2
     exit 2
 fi
-if [ "$(uname -s)" != Linux ]; then
-    echo "This installer is for Linux. See docs/MACOS_INSTALL.md for macOS." >&2
-    exit 1
-fi
+platform=$(uname -s)
+case "$platform" in
+    Linux|Darwin) ;;
+    *) echo "This installer supports Linux and macOS." >&2; exit 1 ;;
+esac
 if [ "$(id -u)" -eq 0 ]; then
-    echo "Run ./install.sh as your normal user, not with sudo. It asks for sudo only if OS packages are missing." >&2
+    echo "Run ./install.sh as your normal user, not with sudo. Linux may ask for sudo only if OS packages are missing." >&2
     exit 1
 fi
 
@@ -25,12 +26,26 @@ if [ ! -f "$root/install-desktop.py" ] || [ ! -f "$root/launch.py" ] || [ ! -f "
     exit 1
 fi
 
+python=python3
 python_supported() {
-    python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' >/dev/null 2>&1
+    "$python" -c 'import sys; sys.exit(sys.version_info < (3, 11))' >/dev/null 2>&1
 }
 venv_supported() {
-    python3 -c 'import venv, ensurepip' >/dev/null 2>&1
+    "$python" -c 'import venv, ensurepip' >/dev/null 2>&1
 }
+
+# macOS is deliberately user-only and Homebrew-free. Prefer an existing
+# checkout environment so repairs do not depend on the current PATH's Python.
+if [ "$platform" = Darwin ]; then
+    if [ ! -L "$root/.venv" ] && [ -x "$root/.venv/bin/python" ]; then
+        python="$root/.venv/bin/python"
+    fi
+    if ! command -v "$python" >/dev/null 2>&1 || ! python_supported || ! venv_supported; then
+        echo "macOS requires Python 3.11 or newer with venv and ensurepip. Install a supported Python from python.org (or use your existing installation), then rerun ./install.sh. See docs/MACOS_INSTALL.md. No OS packages were installed." >&2
+        exit 1
+    fi
+    exec "$python" "$root/install-desktop.py"
+fi
 
 # Only offer the distro's default packages; never add package sources or
 # replace a Python installation that is too old for the manager.
