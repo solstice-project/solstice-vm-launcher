@@ -1,4 +1,4 @@
-"""Local, transactional upstream Solstice builds (Linux).
+"""Local, transactional upstream Solstice builds (Linux and macOS).
 
 Git credentials are supplied by the user's existing Git configuration.
 No developer checkout, guest storage, or running process is modified.
@@ -24,7 +24,7 @@ REVISION = re.compile(r"[0-9a-f]{40}-[0-9a-f]{12}")
 
 
 def supported():
-    return sys.platform.startswith("linux")
+    return sys.platform.startswith("linux") or sys.platform == "darwin"
 
 
 def root_for(settings_path):
@@ -68,7 +68,7 @@ def _publish(root, data):
 @contextmanager
 def _lock(root):
     if not supported():
-        raise RuntimeError("Managed builds are supported on Linux; use an existing executable on this host.")
+        raise RuntimeError("Managed builds are supported on Linux and macOS; use an existing executable on this host.")
     import fcntl
     root.mkdir(parents=True, exist_ok=True)
     with (root / "update.lock").open("a") as lock:

@@ -12,10 +12,19 @@ import solstice_media_manager as media
 
 
 def supported():
+    if sys.platform == "darwin":
+        return hasattr(ctypes.CDLL(None), "renamex_np")
     return sys.platform.startswith("linux") and hasattr(ctypes.CDLL(None), "renameat2")
 
 
 def _move(old, new):
+    if sys.platform == "darwin":
+        fn = ctypes.CDLL(None, use_errno=True).renamex_np
+        fn.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_uint]
+        if fn(os.fsencode(old), os.fsencode(new), 4):  # RENAME_EXCL
+            err = ctypes.get_errno()
+            raise OSError(err, os.strerror(err), str(new))
+        return
     # Linux RENAME_NOREPLACE: never replace even an empty destination directory.
     fn = ctypes.CDLL(None, use_errno=True).renameat2
     fn.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
@@ -89,7 +98,7 @@ def _check_references(vm):
 
 def rename_vm(vm, name, settings_path):
     if not supported():
-        raise ValueError("Safe VM rename currently requires Linux renameat2 and flock")
+        raise ValueError("Safe VM rename currently requires exclusive rename and flock")
     import fcntl
     if not core.NAME_PATTERN.fullmatch(name) or name.startswith("."):
         raise ValueError("Invalid VM name")

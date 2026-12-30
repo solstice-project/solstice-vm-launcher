@@ -426,7 +426,7 @@ class ConsoleSettings(QWidget):
 
         self.em34xx_fields, form, box = section("em34xx")
         row, self.em34xx_exe = file_field(self, self.profiles["em34xx"]["command"])
-        form.addRow("Qt executable", row)
+        form.addRow("em34xx executable", row)
         note(box, "Install em34xx and the required terminal ROMs first. Profiles are selected "
                   "from the VM console model and endpoint; existing display preferences are preserved.")
         for device, model in core.EM34XX_MODELS.items():
@@ -597,7 +597,7 @@ class SetupWizard(QWizard):
             "Organize and operate IBM AS/400 virtual machines running under Solstice.")
         _, card = self.card(layout, "Before you begin", "Hardware")
         self.note(card, "Solstice is the emulator itself; this manager is a separate application. "
-                  "On Linux the manager can download and build upstream Solstice automatically. OS/400 installation media and disk images "
+                  "On Linux and macOS the manager can download and build upstream Solstice automatically. OS/400 installation media and disk images "
                   "are not included. You can point the manager at existing machines or start with an empty VM folder.")
         _, card = self.card(layout, "What we'll configure", "Settings")
         self.note(card, "Your virtual machine folder, tape library, emulator executable, and optional "
@@ -3905,6 +3905,9 @@ class HardwareDialog(QDialog):
                                ("dhcp_end", "Last DHCP IPv4 address"), ("gateway", "Guest gateway"),
                                ("dns", "Guest DNS server")):
                 vmnet_inputs[key] = d.row(label, QLineEdit(str(current.get(key, ""))))
+            interfaces = net.bridge_interfaces()
+            vmnet_inputs["interface"].setPlaceholderText(
+                "Eligibility unavailable" if interfaces is None else "Eligible: " + (", ".join(interfaces) or "none"))
         hint = QLabel()
         hint.setWordWrap(True)
         d.row("", hint)
@@ -5755,7 +5758,8 @@ class MediaPanel(QWidget):
                     raise ValueError("Optical status changed; refresh before changing media.")
                 response = media.run_optical(fresh.executable, vm, op, Path(path) if op == "load" else None)
             actual = media.live_drives(settings, vm)
-            if actual.session != expected.session or actual.state != "running":
+            if (not expected.session or actual.session != expected.session or
+                    actual.executable != expected.executable or actual.state != "running"):
                 raise RuntimeError("Session changed before media operation could be confirmed.")
             if kind == "Optical":
                 media.verify_optical_change(actual.optical, op, path)
@@ -7137,6 +7141,8 @@ class Manager(QMainWindow):
         except (OSError, ValueError):
             panel = False
         self.actions["B10 Panel"].setEnabled(panel)
+        if not media.emergency_stop_supported():
+            self.actions["Force Stop"].setToolTip(media.emergency_stop_unavailable())
         self.actions["Force Stop"].setEnabled(bool(vm and media.emergency_stop_supported() and
                                                    any(r[0] == vm and r[1] == "running" for r in self.rows)))
         self.actions["Delete VM"].setEnabled(bool(vm and core.deletion_supported()
@@ -7160,7 +7166,7 @@ class Manager(QMainWindow):
         tracked = any(entry[0] == vm for entry in self.boot_processes.values())
         self.actions["LAN cable…"].setEnabled(bool(
             vm and not pending and not core.is_template(vm) and net.has_live_wire(cfg)
-            and media.machine_state(vm) == "running" and (sys.platform.startswith("linux") or tracked)))
+            and media.machine_state(vm) == "running" and (sys.platform.startswith("linux") or sys.platform == "darwin" or tracked)))
         for name in ("Console", "Hardware", "Template", "Archive / Restore", "Target OS", "Notes", "Log", "Health"):
             self.actions[name].setEnabled(bool(vm))
         if pending:
@@ -7239,7 +7245,7 @@ class Manager(QMainWindow):
             self.overview_summary.failure(exc)
 
     def activity_enabled(self):
-        return sys.platform.startswith("linux") and self.appearance_prefs.value("activity/enabled", False, type=bool)
+        return activity.supported() and self.appearance_prefs.value("activity/enabled", False, type=bool)
 
     def activity_metric(self, name):
         return self.appearance_prefs.value("activity/" + name, True, type=bool)
@@ -7277,7 +7283,7 @@ class Manager(QMainWindow):
     def activity_cell_value(self, vm, running):
         if not running:
             return None, "—"
-        if not sys.platform.startswith("linux"):
+        if not activity.supported():
             return None, "Unavailable"
         if not self.activity_enabled() or not self.activity_metric("cpu"):
             return None, "Disabled"
@@ -7319,8 +7325,8 @@ class Manager(QMainWindow):
 
     def update_activity_detail(self, vm):
         running = bool(vm and any(r[0] == vm and r[1] == "running" and not r[3] for r in self.rows))
-        if not sys.platform.startswith("linux"):
-            status = "Host process monitoring is available on Linux only."
+        if not activity.supported():
+            status = "Host process monitoring is available on Linux and macOS."
         elif not self.activity_enabled():
             status = "Monitoring is disabled. Enable live VM process monitoring in Settings."
         elif not vm:
@@ -8630,7 +8636,7 @@ class Manager(QMainWindow):
             preview_on = row(monitoring, "", checked("Show live console preview for running VMs", self.preview_enabled()))
             preview_seconds = row(monitoring, "Preview interval (seconds)", spin(5, 120, self.preview_interval()))
             activity_on = row(monitoring, "", checked("Enable live VM process monitoring", self.activity_enabled()))
-            activity_on.setEnabled(sys.platform.startswith("linux"))
+            activity_on.setEnabled(activity.supported())
             activity_interval = row(monitoring, "Process sample interval (seconds)", spin(1, 30, self.activity_int("interval", 2, 1, 30)))
             activity_history = row(monitoring, "Activity history (minutes)", spin(1, 60, self.activity_int("history", 300, 60, 3600) // 60))
             metric_row = QWidget()
@@ -8643,7 +8649,7 @@ class Manager(QMainWindow):
             monitoring.addRow("Host metrics", metric_row)
             def update_activity_controls(enabled):
                 for control in (activity_interval, activity_history, metric_row):
-                    control.setEnabled(enabled and sys.platform.startswith("linux"))
+                    control.setEnabled(enabled and activity.supported())
             activity_on.toggled.connect(update_activity_controls)
             update_activity_controls(activity_on.isChecked())
             result = d.exec()

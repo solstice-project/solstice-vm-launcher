@@ -7,6 +7,7 @@ import shlex
 import shutil
 import subprocess
 import tempfile
+import sys
 
 # Upstream's workspace declares Rust 1.71 as its minimum; current stable is recommended.
 MIN_RUST = (1, 71)
@@ -89,6 +90,20 @@ def _apt_supported():
 def check():
     missing = []
     details = []
+    if sys.platform == "darwin":
+        selected, _ = _run(["xcode-select", "-p"])
+        found, sdk = _run(["xcrun", "--show-sdk-path"]) if selected else (False, "")
+        try:
+            header = (Path(sdk) / "System/Library/Frameworks/vmnet.framework/Headers/vmnet.h").read_text() if found else ""
+        except OSError:
+            header = ""
+        if not all(key in header for key in ("vmnet_network_identifier_key",
+                                             "vmnet_host_ip_address_key", "vmnet_host_subnet_mask_key")):
+            missing.append("Apple SDK")
+            details.append("Install current Command Line Tools with xcode-select --install or update via Software Update. Check xcode-select -p and xcrun --show-sdk-path.")
+        else:
+            details.append("Apple SDK: " + sdk)
+        details.append("For Git and clang install Apple Command Line Tools. For Rust and Cargo use https://rustup.rs and rustup default stable.")
     git, version = _run(["git", "--version"])
     if not git:
         missing.append("git")

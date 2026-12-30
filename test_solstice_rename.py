@@ -13,7 +13,7 @@ class RenameTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        root = Path(self.temp.name)
+        root = Path(self.temp.name).resolve()
         self.settings = root / "settings.json"
         self.vm = root / "old"
         self.vm.mkdir()

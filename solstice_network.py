@@ -166,6 +166,62 @@ def lan_mac(value):
     return value
 
 
+def bridge_interfaces():
+    """Apple's authoritative list, distinct from an empty or unavailable inventory."""
+    import ctypes as c
+    try:
+        vmnet = c.CDLL("/System/Library/Frameworks/vmnet.framework/vmnet")
+        xpc = c.CDLL("/usr/lib/system/libxpc.dylib")
+        vmnet.vmnet_copy_shared_interface_list.restype = c.c_void_p
+        xpc.xpc_array_get_count.argtypes = [c.c_void_p]
+        xpc.xpc_array_get_count.restype = c.c_size_t
+        xpc.xpc_array_get_string.argtypes = [c.c_void_p, c.c_size_t]
+        xpc.xpc_array_get_string.restype = c.c_char_p
+        xpc.xpc_release.argtypes = [c.c_void_p]
+        xpc.xpc_release.restype = None
+        array = vmnet.vmnet_copy_shared_interface_list()
+        if array:
+            try:
+                return [os.fsdecode(xpc.xpc_array_get_string(array, i))
+                        for i in range(xpc.xpc_array_get_count(array))]
+            finally:
+                xpc.xpc_release(array)
+    except (AttributeError, OSError):
+        pass
+    return None
+
+
+def validate_wire(mode, values):
+    from ipaddress import IPv4Address, IPv4Interface
+    if mode == "none":
+        return
+    guest = IPv4Interface(values["guest_address"])
+    if values.get("dns"):
+        IPv4Address(values["dns"])
+    if mode == "bridged":
+        tap_name(values["interface"])
+        if "/" not in values["guest_address"]:
+            raise ValueError("Include a prefix on the bridged guest IPv4 address")
+        network = guest.network
+        if values.get("gateway") and IPv4Address(values["gateway"]) not in network:
+            raise ValueError("Gateway must be on the guest subnet")
+    else:
+        host = IPv4Interface(values["host_address"])
+        network = host.network
+        if guest.ip == host.ip:
+            raise ValueError("Guest and host addresses must differ")
+        if mode == "host-only":
+            uuid.UUID(values["network_id"])
+        else:
+            end = IPv4Address(values["dhcp_end"])
+            if end not in network or not host.ip < end < network.broadcast_address:
+                raise ValueError("DHCP end must follow the host in its subnet")
+            if host.ip < guest.ip <= end:
+                raise ValueError("Choose a static guest address outside the DHCP pool")
+    if guest.ip not in network or guest.ip in (network.network_address, network.broadcast_address):
+        raise ValueError("Use a guest address inside the usable subnet")
+
+
 def vmnet_fields(current, mode, values):
     """Return changes for an explicitly selected macOS wire mode."""
     if sys.platform != "darwin" or mode not in VMNET_REQUIRED:
@@ -174,6 +230,7 @@ def vmnet_fields(current, mode, values):
     allowed = required + VMNET_OPTIONAL[mode]
     if missing := [key for key in required if not values.get(key)]:
         raise ValueError("Required vmnet fields: " + ", ".join(missing))
+    validate_wire(mode, {key: values.get(key) for key in allowed})
     fields = {"mode": mode, **{key: values.get(key) or None for key in allowed}}
     if mode != current.get("mode"):
         wire_keys = {"tap", "create"}
@@ -217,6 +274,8 @@ def change_lan_cable(settings, vm, connected, session, *, process=None):
           and isinstance(process.args, (list, tuple)) and len(process.args) >= 3
           and process.args[1] == "boot" and Path(process.args[2]).resolve() == vm):
         executable = process.args[0]
+    elif sys.platform == "darwin" and process is None:
+        executable = media.running_executable(settings, vm)
     if not executable or not core.is_executable(executable):
         raise ValueError("Could not verify the executable of the selected running VM")
     help_result = subprocess.run([executable, "--help"], capture_output=True, text=True, timeout=5)
@@ -225,6 +284,8 @@ def change_lan_cable(settings, vm, connected, session, *, process=None):
     check_session()
     if process is not None and process.poll() is not None:
         raise ValueError("The selected VM process has exited")
+    if sys.platform == "darwin" and process is None and media.running_executable(settings, vm) != executable:
+        raise ValueError("The verified VM process changed")
     state = "up" if connected else "down"
     result = subprocess.run([executable, "lan", str(vm), state], capture_output=True, text=True, timeout=40)
     if result.returncode:
@@ -239,6 +300,20 @@ def required_tap(config):
 
 
 def tap_checks(config, inventory=None):
+    lan = config.get("lan", {})
+    if sys.platform == "darwin" and lan.get("mode") in ("shared", "host-only", "bridged"):
+        mode = lan["mode"]
+        try:
+            vmnet_fields(lan, mode, lan)
+        except (ValueError, TypeError, AttributeError) as exc:
+            return [Check("ERROR", "vmnet", str(exc))]
+        if mode == "bridged":
+            names = bridge_interfaces()
+            if names is None:
+                return [Check("WARN", "vmnet", "Cannot inspect bridge eligibility")]
+            if lan["interface"] not in names:
+                return [Check("ERROR", "vmnet", "Interface unavailable. Eligible: " + ", ".join(names))]
+        return [Check("OK", "vmnet", mode + " settings valid. Check host authorization and guest TCP/IP at " + lan["guest_address"])]
     name = required_tap(config)
     if not name:
         return [Check("OK", "TAP", "No named TAP required by this configuration")]

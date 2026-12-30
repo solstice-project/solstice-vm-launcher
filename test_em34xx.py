@@ -29,7 +29,7 @@ class Em34xxTests(unittest.TestCase):
             terminal = core.em34xx_settings(sys.executable, True)
             argv = core.em34xx_command(terminal, "127.0.0.1", 2323, vm, "3179-2", target_os_override="V1R1M0")
             path = Path(argv[1])
-            self.assertEqual(path.parent, Path(root) / "profiles")
+            self.assertEqual(path.parent, Path(root).resolve() / "profiles")
             self.assertIn("V1R1M0", path.name)
             profile = tomllib.loads(path.read_text())
             self.assertEqual(profile["model"], "3487-HC")
@@ -51,6 +51,7 @@ class Em34xxTests(unittest.TestCase):
             self.assertFalse(core.console_compatibility_warning("3179-2", "V1R1M0"))
             self.assertFalse(core.console_compatibility_warning("3477-FC", "V2R3M0"))
 
+    @patch("solstice_console_focus.mac_sessions", new=lambda command: [])
     def test_twx1_profile_explicit_launch_and_no_probe(self):
         with tempfile.TemporaryDirectory() as root, patch.dict(os.environ, {"EM34XX_USER_DIR": root}):
             vm = Path(root) / "vm"
@@ -82,6 +83,7 @@ class Em34xxTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "conflicts"):
                     core.em34xx_command(settings["terminal"], "127.0.0.1", 5251, vm, "3487-HC", twx1=True)
 
+    @patch("solstice_console_focus.mac_sessions", new=lambda command: [])
     def test_auto_launch_waits_for_console_and_spawns_managed_profile(self):
         with tempfile.TemporaryDirectory() as root, patch.dict(os.environ, {"EM34XX_USER_DIR": root}):
             vm = Path(root) / "demo-vm"

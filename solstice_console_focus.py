@@ -122,7 +122,52 @@ def list_x11_windows(tool):
     return list(parse_windows(listing.stdout))
 
 
+def mac_sessions(command):
+    executable = Path(command[0]).resolve()
+    pids = media._darwin_pids()
+    if not pids:
+        raise ValueError("Cannot inspect console processes. Check macOS permissions.")
+    matches = []
+    for pid in pids:
+        if media._darwin_process_path(pid) != executable:
+            continue
+        args = media._darwin_process_argv(pid)
+        if not args:
+            raise ValueError("Cannot identify an existing em34xx session safely.")
+        if args[1:] == [os.fsencode(command[1])]:
+            matches.append(pid)
+    return matches
+
+
+def activate_mac(command, matches=None):
+    if matches is None:
+        matches = mac_sessions(command)
+    if len(matches) != 1 or mac_sessions(command) != matches:
+        return False, "No unique em34xx process for this profile."
+    script = """tell application "System Events"
+        set targetProcess to first application process whose unix id is %d
+        tell targetProcess
+            if (count of windows) is not 1 then error "Ambiguous console"
+            set frontmost to true
+            perform action "AXRaise" of window 1
+        end tell
+    end tell""" % matches[0]
+    try:
+        subprocess.run(["/usr/bin/osascript", "-e", script], check=True,
+                       capture_output=True, timeout=5)
+    except (OSError, subprocess.SubprocessError):
+        return False, "Check Accessibility and Automation access and keep one console window per process."
+    return True, "Raised the matching em34xx console."
+
+
 def focus(vm, settings):
+    if sys.platform == "darwin" and core.terminal_mode(settings) == "em34xx":
+        if media.machine_state(vm) != "running":
+            return False, "VM is no longer confirmed running."
+        cfg = core.read_chassis(vm)
+        command = core.em34xx_command(settings["terminal"], core.console_host(cfg),
+                                      core.console_port(cfg), vm, core.console_device(cfg), create=False)
+        return activate_mac(command)
     if not sys.platform.startswith("linux"):
         return False, "Existing-window activation is unavailable on this desktop."
     if media.machine_state(vm) != "running":

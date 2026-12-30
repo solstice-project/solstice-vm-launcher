@@ -14,7 +14,7 @@ A practical companion to the Solstice AS/400 emulator, for preservation, experim
 | IPL & consoles | A/B/C/D IPL locally; N/M keyswitch; build selection; repeat last IPL; external TN5250 client |
 | Hardware | Staged local and remote hardware and disk editors; native validation and backups |
 | Removable media | Integrated tape and optical library; live local and remote mount/change/eject; ordered local media sets and local blank tape creation |
-| Diagnostics | Health checks, live logs, SRC reference lookup, launch exit diagnostics and optional Linux performance monitoring |
+| Diagnostics | Health checks, live logs, SRC reference lookup, launch exit diagnostics and optional Linux/macOS performance monitoring |
 | Printer output | Live local and remote print-job viewer, history, search, page breaks, reversible Clear jobs |
 | Networking | Linux TAP creation, persistent NetworkManager TAPs, existing bridge selection, LAN checks |
 | Remote administration | SSH host profiles, verified deployment, systemd installation and lifecycle, remote logs and consoles, one-time A/B/C IPL |
@@ -32,7 +32,9 @@ A practical companion to the Solstice AS/400 emulator, for preservation, experim
 <!-- PAGE -->
 # 1. Install and configure
 ### Requirements
-Use Python 3.11 or newer and a compatible Solstice executable, or Git/Cargo and upstream access for managed builds on Linux. The desktop interface uses PySide6; the portable text launcher uses Python's standard library. Ubuntu/Linux is the primary documented desktop and remote-management environment. Linux-only features include host TAP provisioning, certain process checks, emergency Force Stop and QA execution. Other operating systems have not been verified for all features.
+Use Python 3.11 or newer and a compatible Solstice executable, or Git/Cargo and upstream access for managed builds on Linux and macOS. The desktop interface uses PySide6; the portable text launcher uses Python's standard library. Ubuntu/Linux is the primary documented desktop and remote-management environment. Linux-only features include host TAP provisioning, certain process checks, emergency Force Stop and QA execution. Other operating systems have not been verified for all features.
+
+See the [macOS compatibility matrix](MACOS_COMPATIBILITY.md) for Intel and Apple silicon validation targets and upstream requirements.
 
 ### Install on Ubuntu / Linux
 ```bash
@@ -164,7 +166,7 @@ Tools > Builds discovers or registers compiled Solstice executables. Maintain se
 - Live Logs selects operator logs and native session traces. Follow end, refresh, search, copy path and open folder are available. The preview is bounded (last 256 KiB); open the full file for complete investigation.
 - SRC lookup supports a reference PDF and contextual lookup of source codes in the log. Use it as a diagnostic aid, not a substitute for the correct service documentation.
 - Launcher-observed fast/nonzero exits produce diagnostic reports with actual command, build and recent operator output. Exit codes from unmonitored external processes may be unavailable.
-- Performance provides optional Linux host process monitoring; it is not a measurement of guest ASP free space or OS/400 health.
+- Performance provides optional Linux/macOS host process monitoring; it is not a measurement of guest ASP free space or OS/400 health.
 
 ### Host networking (Linux)
 Tools > Host Network inspects interfaces and can provision a new TAP owned by the current user, optionally attaching it to an existing bridge. Review commands and authorize host changes. Temporary interfaces survive guest shutdown but not host reboot; persistent NetworkManager TAP provisioning is available on supported managed hosts. Do not use TAP creation to replace an existing physical bridge, routes or IP setup. Use distinct TAPs for concurrently running VMs.
