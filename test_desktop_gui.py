@@ -145,6 +145,7 @@ class DesktopTests(unittest.TestCase):
         with patch.object(gui.updater, "active_executable", side_effect=lambda path: Path(sys.executable) if ready else None), \
                 patch.object(gui.updater, "update", side_effect=fake_update) as update, \
                 patch.object(window, "request_creation_build", return_value="managed"), \
+                patch.object(window, "check_build_prerequisites", return_value=True), \
                 patch.object(window, "open_update_logs") as logs, \
                 patch.object(gui, "NativeDialog") as dialog:
             dialog.return_value.run.return_value = False
@@ -170,6 +171,7 @@ class DesktopTests(unittest.TestCase):
         with patch.object(gui.updater, "active_executable", return_value=None), \
                 patch.object(gui.updater, "update", side_effect=RuntimeError("Missing Cargo")), \
                 patch.object(window, "request_creation_build", return_value="managed"), \
+                patch.object(window, "check_build_prerequisites", return_value=True), \
                 patch.object(window, "open_update_logs"), \
                 patch.object(gui, "NativeDialog") as dialog, patch.object(window, "job") as job:
             window.create()
@@ -739,6 +741,121 @@ class DesktopTests(unittest.TestCase):
         self.assertFalse(saved["terminal"]["auto_launch"])
         self.assertTrue(saved["confirm_ipl"])
         self.assertFalse(gui.setup_needed(config))
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "managed updates are Linux-only")
+    def test_setup_missing_executable_offers_build_and_review(self):
+        config = self.root / "fresh-build" / "settings.json"
+        with patch.object(core, "find_solstice", return_value=""), \
+                patch.object(gui.updater, "active_executable", return_value=None):
+            wizard = gui.SetupWizard(config)
+            self.addCleanup(self.dispose_widget, wizard)
+            wizard.vmroot.setText(str(self.root))
+            wizard.mediaroot.setText(str(self.root))
+            wizard.show()
+            self.app.processEvents()
+            wizard.next()
+            wizard.next()
+            self.assertTrue(wizard.build_now.isVisible())
+            self.assertTrue(wizard.build_requested())
+            self.assertIn("live build log", wizard.build_choice_hint.text())
+            wizard.next()
+            wizard.next()
+            self.assertIn("Download and build after setup", wizard.review_sections["emulator"].text())
+            self.assertFalse(config.exists())
+            wizard.button(gui.QWizard.WizardButton.FinishButton).click()
+            self.assertEqual(wizard.result(), gui.QDialog.DialogCode.Accepted)
+            self.assertTrue(wizard.build_requested())
+            settings = core.load_settings(config)
+            self.assertTrue(settings["follow_upstream"])
+            self.assertEqual(settings["solstice"], "")
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "managed updates are Linux-only")
+    def test_setup_can_defer_build_without_automatic_download(self):
+        config = self.root / "deferred-build" / "settings.json"
+        with patch.object(core, "find_solstice", return_value=""), \
+                patch.object(gui.updater, "active_executable", return_value=None):
+            wizard = gui.SetupWizard(config)
+            self.addCleanup(self.dispose_widget, wizard)
+            wizard.vmroot.setText(str(self.root))
+            wizard.mediaroot.setText(str(self.root))
+            wizard.defer_choice.setChecked(True)
+            self.assertFalse(wizard.build_requested())
+            settings = wizard.proposed_settings()
+            self.assertFalse(settings["follow_upstream"])
+            self.assertFalse(settings["auto_update"])
+            wizard.accept()
+            self.assertEqual(wizard.result(), gui.QDialog.DialogCode.Accepted)
+            window = gui.Manager(config)
+            self.addCleanup(self.dispose_widget, window)
+            with patch.object(gui.updater, "update") as update:
+                window.update_upstream()
+                update.assert_not_called()
+                self.assertIsNone(window.update_worker)
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "managed updates are Linux-only")
+    def test_setup_build_selection_switches_to_existing_executable(self):
+        config = self.root / "fresh-existing" / "settings.json"
+        with patch.object(core, "find_solstice", return_value=""), \
+                patch.object(gui.updater, "active_executable", return_value=None):
+            wizard = gui.SetupWizard(config)
+            self.addCleanup(self.dispose_widget, wizard)
+            self.assertTrue(wizard.build_requested())
+            wizard.exe.setText(sys.executable)
+            self.assertFalse(wizard.build_requested())
+            self.assertTrue(wizard.existing_choice.isChecked())
+            self.assertEqual(wizard.executable(), str(Path(sys.executable).resolve()))
+            wizard.build_now.setChecked(True)
+            self.assertTrue(wizard.build_requested())
+            self.assertEqual(wizard.executable(), "")
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "managed updates are Linux-only")
+    def test_setup_build_explicitly_starts_updater_and_opens_log(self):
+        window = self.creation_without_emulator()
+        with patch.object(window, "check_build_prerequisites", return_value=True) as check, \
+                patch.object(window, "update_upstream") as update, \
+                patch.object(window, "open_update_logs") as logs:
+            window.start_setup_build()
+        check.assert_called_once()
+        update.assert_called_once_with(force=True)
+        logs.assert_called_once()
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "managed builds are Linux-only")
+    def test_setup_declined_prerequisites_never_starts_build(self):
+        window = self.creation_without_emulator()
+        window._create_after_build = True
+        with patch.object(window, "check_build_prerequisites", return_value=False), \
+                patch.object(window, "update_upstream") as update, \
+                patch.object(window, "open_update_logs") as logs:
+            window.start_setup_build()
+        update.assert_not_called()
+        logs.assert_not_called()
+        self.assertFalse(window._create_after_build)
+        self.assertIn("Build deferred", window.update_status.text())
+
+    def test_prerequisites_dialog_requires_package_install_approval(self):
+        report = gui.prerequisites.Report(("git", "rustc", "cargo"), ("Git missing",), True, True)
+        ready = gui.prerequisites.Report((), ("Ready",), True, True)
+        with patch.object(gui.QTimer, "singleShot"):
+            dialog = gui.BuildPrerequisiteDialog(None, self.settings_path)
+        self.addCleanup(self.dispose_widget, dialog)
+        with patch.object(gui.prerequisites, "check", return_value=report):
+            dialog.check()
+            self.assertTrue(dialog.worker.wait(5000))
+            self.app.processEvents()
+        self.assertTrue(dialog.install_button.isEnabled())
+        self.assertIn("sudo apt-get", dialog.output.toPlainText())
+        with patch.object(gui, "yes", return_value=False), \
+                patch.object(gui.prerequisites, "install") as install:
+            dialog.install()
+        install.assert_not_called()
+        with patch.object(gui, "yes", return_value=True), \
+                patch.object(gui.prerequisites, "install", return_value=ready) as install:
+            dialog.install()
+            self.assertTrue(dialog.worker.wait(5000))
+            self.app.processEvents()
+        install.assert_called_once()
+        self.assertEqual(install.call_args.args[0], report.missing)
+        self.assertEqual(dialog.result(), gui.QDialog.DialogCode.Accepted)
 
     def test_setup_appearance_cards_progress_and_optional_terminal_sections(self):
         prefs = gui.appearance.preferences(self.settings_path)
@@ -2281,6 +2398,69 @@ class DesktopTests(unittest.TestCase):
         with patch("solstice_gui.yes", return_value=True):
             d.remove_lan()
         self.assertNotIn("lan", d.edit.config)
+        self.assertEqual(self.chassis.read_bytes(), original)
+
+    def test_lan_refresh_lists_all_taps_and_keeps_current_selection(self):
+        original = self.chassis.read_bytes()
+        with patch("solstice_media_manager.machine_state", return_value="stopped"):
+            d = gui.HardwareDialog(None, self.vm, sys.executable, self.root)
+        self.addCleanup(d.deleteLater)
+        initial = {"tap0": gui.net.Link("tap0", "tap", True)}
+        refreshed = {**initial, "as400tap7": gui.net.Link("as400tap7", "tap", True, "br-as400"),
+                     "lab": gui.net.Link("lab", "tap", False),
+                     "tun0": gui.net.Link("tun0", "tun", True),
+                     "eth0": gui.net.Link("eth0", "other", True)}
+        def inspect(form):
+            button = next(b for b in form.findChildren(gui.QPushButton) if b.text() == "Refresh TAPs")
+            tap = next(c for c in form.findChildren(gui.QComboBox)
+                       if c.isEditable() and c.findText("tap0") >= 0)
+            tap.setCurrentText("tap0")
+            button.click()
+            self.assertEqual(tap.currentText(), "tap0")
+            self.assertEqual([tap.itemText(i) for i in range(tap.count())],
+                             ["", "as400tap7", "lab", "tap0"])
+            return False
+        with patch("solstice_gui.net.links", side_effect=[initial, refreshed]), \
+                patch.object(gui.Form, "run", inspect):
+            d.configure_lan()
+        self.assertEqual(self.chassis.read_bytes(), original)
+        self.assertFalse(d.edit.diff())
+
+    def test_lan_inactive_profiles_refresh_and_activate_with_approval(self):
+        original = self.chassis.read_bytes()
+        with patch("solstice_media_manager.machine_state", return_value="stopped"):
+            d = gui.HardwareDialog(None, self.vm, sys.executable, self.root)
+        self.addCleanup(d.deleteLater)
+        live = {"as400tap0": gui.net.Link("as400tap0", "tap", True),
+                "as400tap5": gui.net.Link("as400tap5", "tap", True)}
+        profiles = {f"as400tap{n}": [str(n)] for n in range(1, 5)}
+        activated = {**live, "as400tap1": gui.net.Link("as400tap1", "tap", True)}
+        plan = gui.net.TapActivation("as400tap1", "1", [])
+        def inspect(form):
+            tap = next(c for c in form.findChildren(gui.QComboBox)
+                       if c.isEditable() and c.findText("as400tap0") >= 0)
+            self.assertEqual([tap.itemText(i) for i in range(tap.count())],
+                             ["", "as400tap0", "as400tap1", "as400tap2", "as400tap3", "as400tap4", "as400tap5"])
+            button = next(b for b in form.findChildren(gui.QPushButton) if b.text() == "Activate TAP…")
+            tap.setCurrentText("as400tap1")
+            self.assertTrue(button.isEnabled())
+            button.click()  # Decline authorization; no execution.
+            self.assertTrue(button.isEnabled())
+            progress.assert_not_called()
+            button.click()
+            self.assertFalse(button.isEnabled())
+            self.assertEqual(tap.currentText(), "as400tap1")
+            form.buttons.button(gui.QDialogButtonBox.StandardButton.Ok).click()
+            return form.result() == gui.QDialog.DialogCode.Accepted
+        with patch.object(gui.net, "links", side_effect=[live, activated]), \
+             patch.object(gui.net, "inactive_tap_profiles", side_effect=[profiles, {k: v for k, v in profiles.items() if k != "as400tap1"}]), \
+             patch.object(gui, "approve_tap_activation", side_effect=[None, plan]), \
+             patch.object(gui.TapProgress, "run", return_value="Activated") as progress, \
+             patch.object(gui.QMessageBox, "information"), \
+             patch.object(gui.Form, "run", inspect):
+            d.configure_lan()
+        progress.assert_called_once()
+        self.assertEqual(d.edit.config["lan"]["tap"], "as400tap1")
         self.assertEqual(self.chassis.read_bytes(), original)
 
     def test_inline_tap_creation_selects_interface_but_stages_vm(self):

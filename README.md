@@ -69,7 +69,7 @@ Application settings use General, Emulator, Console / Terminal, Monitoring and P
 ### First run
 
 1. Choose your VM root (default `~/solstice-vms`) and media library (default `~/src/solstice/media`).
-2. Follow the managed upstream build or select an existing compatible Solstice executable. The upstream source is public; the manager does not store Git credentials.
+2. On Linux, if no executable is found, choose **Yes — install and build Solstice (recommended)**. After saving setup, the manager checks Git, Rust/Cargo and the C compiler/linker, offers to install missing Ubuntu/Debian packages with your explicit approval, then downloads and compiles Solstice with a live log. If automatic package installation is unavailable, it provides a terminal command and a recheck option. Choose an existing executable or defer instead if preferred. Managed builds require network access and a compatible Rust toolchain. The upstream source is public; the manager does not store Git credentials.
 3. Configure an external TN5250 client (including [5250ng or tn5250](docs/GUI_USER_GUIDE.md#5250ng-and-tn5250), managed em34xx or TTerm profiles) and optionally enable automatic console launch after IPL, or skip console setup until later.
 4. Import a stopped VM, or use **Create** to configure a blank machine and select your own authorized installation media.
 5. Review the hardware and preflight checks before IPL. Use an unused console port and unique guest network identity.

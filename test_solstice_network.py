@@ -13,6 +13,60 @@ class NetworkTests(unittest.TestCase):
         self.platform.start()
         self.addCleanup(self.platform.stop)
 
+    def test_sysfs_retains_tap_when_optional_metadata_is_invalid(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name, flags in (("tap0", "0x1002"), ("as400tap7", "0x1002"), ("tunnel", "0x1001")):
+                link = root / name
+                link.mkdir()
+                (link / "flags").write_text("0x1")
+                (link / "tun_flags").write_text(flags)
+                (link / "owner").write_text("unavailable" if name == "as400tap7" else "1000")
+            (root / "as400tap7" / "flags").unlink()
+            (root / "tap9").mkdir()  # Name alone is not evidence of a TAP.
+            links = net.links(root)
+            self.assertEqual(links["tap0"], net.Link("tap0", "tap", True, owner=1000))
+            self.assertEqual(links["as400tap7"], net.Link("as400tap7", "tap", False))
+            self.assertEqual(links["tunnel"].kind, "tun")
+            self.assertEqual(links["tap9"].kind, "other")
+
+    def test_live_link_inventory_merges_taps_without_relying_on_sysfs(self):
+        rows = [
+            {"ifindex": 2, "ifname": "br-as400", "flags": ["UP"],
+             "linkinfo": {"info_kind": "bridge"}},
+            {"ifindex": 3, "ifname": "as400tap0", "flags": ["UP"], "master": 2,
+             "linkinfo": {"info_kind": "tun", "info_data": {"type": "tap", "user": 1000}}},
+            {"ifindex": 4, "ifname": "lab-link", "flags": [],
+             "linkinfo": {"info_kind": "tun", "info_data": {"type": "tap"}}},
+            {"ifindex": 5, "ifname": "tunnel0", "flags": ["UP"],
+             "linkinfo": {"info_kind": "tun", "info_data": {"type": "tun"}}},
+            {"ifindex": 6, "ifname": "tap-looking-eth", "flags": ["UP"]},
+        ]
+        with patch.object(net.Path, "iterdir", return_value=iter([])), \
+                patch.object(net, "_ip_inventory", return_value=rows), \
+                patch.object(net, "_ip_tuntap", return_value={"third-tap": ("tap", 1001)}):
+            links = net.links()
+        self.assertEqual({name for name, link in links.items() if link.kind == "tap"},
+                         {"as400tap0", "lab-link", "third-tap"})
+        self.assertEqual(links["as400tap0"], net.Link("as400tap0", "tap", True, "br-as400", 1000))
+        self.assertFalse(links["lab-link"].up)
+        self.assertEqual(links["third-tap"].owner, 1001)
+        self.assertEqual(links["tunnel0"].kind, "tun")
+        self.assertEqual(links["tap-looking-eth"].kind, "other")
+
+    def test_tuntap_parser_accepts_arbitrary_names_and_distinguishes_tun(self):
+        output = "tap0: tap persist user 1000\nas400tap2: tap vnet_hdr persist\nlab: tun persist user 1001\n"
+        with patch.object(net, "trusted_binary", return_value="/usr/sbin/ip"), \
+                patch.object(net.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, output, "")) as run:
+            self.assertEqual(net._ip_tuntap(), {"tap0": ("tap", 1000), "as400tap2": ("tap", None),
+                                               "lab": ("tun", 1001)})
+        self.assertEqual(run.call_args.args[0], ["/usr/sbin/ip", "tuntap", "show"])
+
+    def test_iproute2_unavailable_falls_back_to_sysfs(self):
+        with patch.object(net, "trusted_binary", side_effect=ValueError("ip not installed")):
+            self.assertEqual(net._ip_inventory(), [])
+            self.assertEqual(net._ip_tuntap(), {})
+
     def test_system38_snapshot_compatibility_warning_is_conditional_and_read_only(self):
         with tempfile.TemporaryDirectory() as temp:
             vm = Path(temp)
@@ -229,6 +283,53 @@ class NetworkTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 net.creation_commands("zstesttap987", "", {}, persistent=True,
                                       profiles=[(bridge_id, "tun", "", "zstesttap987")])
+
+    def test_inactive_profiles_distinguish_tap_tun_and_live_links(self):
+        rows = [(str(n), "tun", "--", f"as400tap{n}") for n in range(6)]
+        rows += [("7", "tun", "", "tunnel"), ("8", "ethernet", "", "eth0")]
+        live = {"as400tap0": net.Link("as400tap0", "tap", True),
+                "as400tap5": net.Link("as400tap5", "tap", True)}
+        with patch.object(net, "_nm_output", side_effect=lambda args: "1 (tun)" if args[-1] == "7" else "2 (tap)") as run:
+            self.assertEqual(net.inactive_tap_profiles(live, rows),
+                             {f"as400tap{n}": [str(n)] for n in range(1, 5)})
+            self.assertEqual(run.call_count, 5)
+        with patch.object(net, "nm_profiles", side_effect=ValueError("unavailable")):
+            self.assertEqual(net.inactive_tap_profiles(live), {})
+
+    def test_activation_requires_unique_inactive_profile_and_approval(self):
+        key = "271fbf14-0223-59cf-85bf-310129ee59f9"
+        name = "zstesttap987"
+        with patch.object(net, "links", return_value={}), \
+             patch.object(net, "trusted_binary", side_effect=lambda n: "/usr/bin/" + n), \
+             patch.object(net, "inactive_tap_profiles", return_value={name: [key]}) as profiles:
+            plan = net.activation_plan(name)
+            self.assertEqual(plan.commands[-1], ["/usr/bin/nmcli", "--wait", "30", "connection", "up", "uuid", key])
+            profiles.return_value = {name: [key, key]}
+            with patch.object(net.subprocess, "run") as run, self.assertRaises(ValueError):
+                net.activate_tap(plan)
+            run.assert_not_called()
+        with patch.object(net, "links", return_value={name: net.Link(name, "tap", True)}):
+            with self.assertRaisesRegex(ValueError, "already exists"):
+                net.activation_plan(name)
+
+    def test_activation_executes_only_approved_commands_and_verifies_profile(self):
+        name = "zstesttap987"
+        key = "271fbf14-0223-59cf-85bf-310129ee59f9"
+        plan = net.TapActivation(name, key, [["/usr/bin/nmcli", "connection", "up", "uuid", key]])
+        with patch.object(net, "activation_plan", return_value=plan), \
+             patch.object(net, "privileged_batch", return_value=["pkexec", "sh", "-c", "approved"]), \
+             patch.object(net, "links", return_value={name: net.Link(name, "tap", True)}), \
+             patch.object(net, "nm_profiles", return_value=[(key, "tun", name, name)]), \
+             patch.object(net.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, "", "")) as run:
+            self.assertIn("Activated existing", net.activate_tap(plan))
+            run.assert_called_once()
+            net.privileged_batch.assert_called_once_with(plan.commands)
+
+    def test_temporary_creation_rejects_existing_profile(self):
+        with patch.object(net, "trusted_binary", side_effect=lambda n: "/usr/bin/" + n):
+            with self.assertRaisesRegex(ValueError, "profile already exists"):
+                net.creation_commands("zstesttap987", inventory={}, profiles=[
+                    ("271fbf14-0223-59cf-85bf-310129ee59f9", "tun", "", "zstesttap987")])
 
     def test_suggest_unused_tap(self):
         self.assertEqual(net.suggest_tap({"as400tap0": None}, ["as400tap1"]), "as400tap2")

@@ -40,9 +40,18 @@ It explains and validates the following choices:
 2. **Media directory** — the reusable installation and backup media library.
    Default: `~/src/solstice/media`. An empty directory is fine. To create missing
    directories, explicitly check the creation option; nothing is created yet.
-3. **Solstice executable** — follow the managed upstream build (default on Linux),
-   or select an existing compatible executable, often `crates/target/release/solstice`
-   within a Solstice checkout. Managed builds require Git/Cargo and upstream access.
+3. **Solstice executable** — if no executable is selected on Linux, leave
+   **Yes — install and build Solstice (recommended)** to check the build
+   prerequisites, offer to install missing Ubuntu/Debian packages with approval,
+   then compile upstream Solstice and show the live build log. Choose
+   **I'll configure Solstice later** to defer without a background build, or
+   **I already have a Solstice executable** to browse for an existing executable, often
+   `crates/target/release/solstice` within a Solstice checkout.
+   Managed builds require Git, a usable Rust/Cargo toolchain, a C compiler/linker and network access.
+   Missing packages are installed only after explicit approval and system administrator
+   authorization via Polkit. If that is unavailable, copy the displayed terminal command,
+   install the prerequisites yourself, and select **Check again**. If distro Rust is too
+   old, install a current stable Rust toolchain for your user before rechecking.
    Additional custom builds can be registered later. Keep IPL confirmation enabled initially.
 4. **Optional 5250 terminal** — skip for now, provide a custom launch template,
    or select managed em34xx or TTerm for Linux profiles. For managed TTerm, first create
