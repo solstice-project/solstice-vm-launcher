@@ -1,5 +1,6 @@
-"""Host networking helpers. Only create new Linux TAPs; never change existing links."""
+"""Host networking helpers. Create new Linux TAPs or explicitly activate inactive profiles."""
 from dataclasses import dataclass
+import json
 import os
 from pathlib import Path
 import re
@@ -26,22 +27,117 @@ class Check:
     detail: str
 
 
+def _read_int(path):
+    try:
+        value = path.read_text().strip()
+        return int(value, 0)
+    except (OSError, ValueError):
+        return None
+
+
+def _ip_inventory():
+    """Kernel link metadata via iproute2; no privileged operations."""
+    try:
+        command = trusted_binary("ip")
+        result = subprocess.run([command, "-j", "-d", "link", "show"], capture_output=True,
+                                text=True, timeout=5, env={**os.environ, "LC_ALL": "C"})
+        rows = json.loads(result.stdout) if result.returncode == 0 else []
+        if not isinstance(rows, list):
+            return []
+        return [row for row in rows if isinstance(row, dict) and isinstance(row.get("ifname"), str)]
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return []
+
+
+def _ip_tuntap():
+    """Explicitly distinguish TUN and TAP, even on older iproute2 releases."""
+    try:
+        result = subprocess.run([trusted_binary("ip"), "tuntap", "show"], capture_output=True,
+                                text=True, timeout=5, env={**os.environ, "LC_ALL": "C"})
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return {}
+    if result.returncode:
+        return {}
+    devices = {}
+    for line in result.stdout.splitlines():
+        match = re.match(r"^([^:]+):\s+(tap|tun)(?:\s|$)(.*)$", line.strip())
+        if match:
+            name, kind, rest = match.groups()
+            owner = re.search(r"\buser\s+(\d+)\b", rest)
+            devices[name] = (kind, int(owner.group(1)) if owner else None)
+    return devices
+
+
 def links(root=Path("/sys/class/net")):
     if not sys.platform.startswith("linux"):
         return {}
+    root = Path(root)
     result = {}
-    for p in root.iterdir():
+    # Keep synthetic test roots isolated from the host network inventory.
+    live = root == Path("/sys/class/net")
+    try:
+        entries = list(root.iterdir())
+    except OSError:
+        if not live:
+            raise
+        entries = None
+    for p in entries or []:
+        flags = _read_int(p / "flags")
+        tun = _read_int(p / "tun_flags")
         try:
-            flags = int((p / "flags").read_text().strip(), 0)
             kind = "bridge" if (p / "bridge").is_dir() else "other"
-            if (p / "tun_flags").exists():
-                tun = int((p / "tun_flags").read_text().strip(), 0)
-                kind = "tap" if tun & 0x0002 else "tun"
-            owner = int((p / "owner").read_text().strip()) if kind == "tap" and (p / "owner").exists() else None
-            master = (p / "master").resolve().name if (p / "master").exists() else ""
-            result[p.name] = Link(p.name, kind, bool(flags & 1), master, owner)
-        except (OSError, ValueError):
-            continue
+        except OSError:
+            kind = "other"
+        if tun is not None:
+            if tun & 0x0002:
+                kind = "tap"
+            elif tun & 0x0001:
+                kind = "tun"
+        owner = _read_int(p / "owner") if kind == "tap" else None
+        try:
+            master = (p / "master").resolve(strict=True).name
+        except OSError:
+            master = ""
+        # Optional sysfs metadata must not hide an otherwise confirmed TAP.
+        result[p.name] = Link(p.name, kind, bool(flags is not None and flags & 1), master, owner)
+    if not live:
+        return result
+
+    rows = _ip_inventory()
+    indexes = {row.get("ifindex"): row["ifname"] for row in rows if isinstance(row.get("ifindex"), int)}
+    for row in rows:
+        name = row["ifname"]
+        old = result.get(name, Link(name, "other", False))
+        info = row.get("linkinfo")
+        info = info if isinstance(info, dict) else {}
+        data = info.get("info_data")
+        data = data if isinstance(data, dict) else {}
+        kind = old.kind
+        if info.get("info_kind") == "tun" and data.get("type") in ("tap", "tun"):
+            kind = data["type"]
+        elif info.get("info_kind") == "bridge":
+            kind = "bridge"
+        flags = row.get("flags")
+        up = "UP" in flags if isinstance(flags, list) else old.up
+        master_value = row.get("master")
+        if isinstance(master_value, int):
+            master = indexes.get(master_value, old.master)
+        else:
+            master = master_value if isinstance(master_value, str) else old.master
+        owner = data.get("user") if kind == "tap" else None
+        if not isinstance(owner, int):
+            owner = old.owner if kind == "tap" else None
+        result[name] = Link(name, kind, up, master, owner)
+
+    # Explicit tuntap inventory is a second read-only source, including devices
+    # whose link JSON or sysfs attributes lack their type.
+    tuntaps = _ip_tuntap()
+    for name, (kind, owner) in tuntaps.items():
+        old = result.get(name, Link(name, kind, False))
+        result[name] = Link(name, kind, old.up, old.master,
+                            (owner if owner is not None else old.owner) if kind == "tap" else None)
+    if entries is None and not rows and not tuntaps:
+        raise OSError("Cannot inspect host interfaces through sysfs or iproute2")
     return result
 
 
@@ -347,6 +443,68 @@ def nm_profiles():
     return result
 
 
+def inactive_tap_profiles(inventory, profiles=None):
+    """Map absent interfaces to confirmed inactive TAP profile UUIDs, never TUNs."""
+    if not sys.platform.startswith("linux"):
+        return {}
+    try:
+        profiles = nm_profiles() if profiles is None else profiles
+    except ValueError:
+        return {}
+    result = {}
+    for key, kind, device, interface in profiles:
+        if kind != "tun" or device not in ("", "--") or not interface or interface in inventory:
+            continue
+        try:
+            tap_name(interface)
+            mode = _nm_output(["-g", "tun.mode", "connection", "show", "uuid", key]).strip().lower()
+        except ValueError:
+            continue
+        if mode in ("tap", "2", "2 (tap)"):
+            result.setdefault(interface, []).append(key)
+    return result
+
+
+@dataclass(frozen=True)
+class TapActivation:
+    name: str
+    profile_uuid: str
+    commands: list
+
+
+def activation_plan(name):
+    """Only a unique, absent TAP with a currently inactive profile may be activated."""
+    name = tap_name(name)
+    inventory = links()
+    if name in inventory or Path("/sys/class/net", name).exists():
+        raise ValueError(f"{name} already exists; no existing link will be changed")
+    candidates = inactive_tap_profiles(inventory).get(name, [])
+    if len(candidates) != 1:
+        raise ValueError("Expected exactly one inactive TAP profile; inspect NetworkManager profiles")
+    key = str(uuid.UUID(candidates[0]))
+    commands = [[trusted_binary("test"), "!", "-e", "/sys/class/net/" + name],
+                [trusted_binary("nmcli"), "--wait", "30", "connection", "up", "uuid", key]]
+    return TapActivation(name, key, commands)
+
+
+def activate_tap(plan):
+    """Revalidate the approved profile and never replace or reconfigure a live interface."""
+    if plan != activation_plan(plan.name):
+        raise ValueError("Host configuration changed; review TAP activation again")
+    try:
+        result = subprocess.run(privileged_batch(plan.commands), capture_output=True, text=True, timeout=180)
+        if result.returncode:
+            raise RuntimeError(result.stderr.strip() or result.stdout.strip() or f"Exit {result.returncode}")
+    except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
+        raise RuntimeError(f"TAP activation stopped: {exc}") from exc
+    link = links().get(plan.name)
+    if not link or link.kind != "tap" or not link.up:
+        raise RuntimeError("Activation finished but an active TAP could not be confirmed")
+    if not any(row[0] == plan.profile_uuid and row[2] == plan.name for row in nm_profiles()):
+        raise RuntimeError("Activation finished but the selected profile could not be confirmed")
+    return f"Activated existing TAP profile for {plan.name}."
+
+
 def suggest_tap(inventory, reserved=()):
     used = set(inventory) | set(reserved)
     return next("as400tap" + str(n) for n in range(10000) if "as400tap" + str(n) not in used)
@@ -369,12 +527,18 @@ def creation_commands(name, bridge="", inventory=None, *, persistent=False, prof
     commands = [[test, "!", "-e", "/sys/class/net/" + name]]
     if bridge:
         commands.append([test, "-d", "/sys/class/net/" + bridge + "/bridge"])
+    if profiles is None:
+        try:
+            profiles = nm_profiles()
+        except ValueError:
+            if persistent:
+                raise
+            profiles = []
+    key = str(uuid.uuid5(uuid.NAMESPACE_URL, "solstice-tap:" + name))
+    if any(row[0] == key or row[3] == name for row in profiles):
+        raise ValueError("A NetworkManager profile already exists; activate or inspect it instead")
     if persistent:
         nm = trusted_binary("nmcli")
-        profiles = nm_profiles() if profiles is None else profiles
-        key = str(uuid.uuid5(uuid.NAMESPACE_URL, "solstice-tap:" + name))
-        if any(row[0] == key or row[3] == name for row in profiles):
-            raise ValueError("A persistent TAP profile already exists; activate or inspect it in NetworkManager")
         add = [nm, "--wait", "30", "connection", "add", "type", "tun", "ifname", name,
                "con-name", "solstice-tap-" + name, "connection.uuid", key,
                "tun.mode", "tap", "tun.owner", str(os.getuid()), "connection.autoconnect", "yes"]

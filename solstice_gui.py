@@ -18,7 +18,7 @@ from PySide6.QtGui import QAction, QActionGroup, QBrush, QColor, QDesktopService
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QFormLayout,
     QLabel, QLineEdit, QComboBox, QSpinBox, QCheckBox, QPushButton, QDialog,
-    QDialogButtonBox, QMessageBox, QInputDialog, QFileDialog, QPlainTextEdit,
+    QDialogButtonBox, QMessageBox, QInputDialog, QFileDialog, QPlainTextEdit, QRadioButton, QButtonGroup,
     QTableWidget, QTableWidgetItem, QHeaderView, QSplitter, QListWidget, QListWidgetItem,
     QTabWidget, QAbstractItemView, QToolBar, QToolButton, QFrame, QMenu, QStackedWidget, QProgressBar, QSizePolicy, QWizard, QWizardPage, QScrollArea, QTabBar
 )
@@ -26,6 +26,7 @@ from PySide6.QtWidgets import (
 import solstice_launcher as core
 import solstice_builds as build_info
 import solstice_updater as updater
+import solstice_prerequisites as prerequisites
 import solstice_rename as vm_rename
 import solstice_media_manager as media
 import solstice_lineage as lineage
@@ -624,16 +625,34 @@ class SetupWizard(QWizard):
 
         page, layout = self.page_with("Solstice emulator",
             "Select the executable program that actually runs the virtual AS/400.")
-        _, card = self.card(layout, "Default emulator executable", "Builds")
-        self.note(card, "If you compiled Solstice from source, the release build is often under "
-                  "crates/target/release/solstice. Select the executable file, not the source directory.")
-        row, self.exe = file_field(page, self.settings["solstice"])
-        card.addWidget(row)
-        self.follow_upstream = checked("Follow upstream main automatically (recommended)",
-                                       updater.supported() and self.settings.get("follow_upstream", True))
+        _, card = self.card(layout, "Let's set up your Solstice emulator", "Builds")
+        discovered = core.is_executable(self.settings["solstice"])
+        self.note(card, ("A Solstice executable was found. Use it as-is or choose another option."
+                         if discovered else "We couldn't find a working Solstice emulator. Would you like the "
+                         "manager to download and build Solstice and configure it automatically?"))
+        self.build_now = QRadioButton("Yes — install and build Solstice (recommended)")
+        self.existing_choice = QRadioButton("I already have a Solstice executable")
+        self.defer_choice = QRadioButton("I'll configure Solstice later")
+        self.emulator_choices = QButtonGroup(self)
+        for choice in (self.build_now, self.existing_choice, self.defer_choice):
+            self.emulator_choices.addButton(choice)
+            card.addWidget(choice)
+        self.build_now.setVisible(updater.supported())
+        self.build_now.setEnabled(updater.supported())
+        self.exe_row, self.exe = file_field(page, self.settings["solstice"])
+        card.addWidget(self.exe_row)
+        self.follow_upstream = checked("Use managed upstream instead (optional; this path is a fallback)",
+                                       updater.supported() and self.original is not None
+                                       and self.settings.get("follow_upstream", True))
         self.follow_upstream.setEnabled(updater.supported())
         card.addWidget(self.follow_upstream)
-        self.note(card, "The executable is an optional fallback when following upstream. Custom builds can be registered later in Builds.", muted=True)
+        self.build_choice_hint = self.note(card, "", muted=True)
+        (self.existing_choice if discovered else self.build_now if updater.supported()
+         else self.defer_choice).setChecked(True)
+        for choice in (self.build_now, self.existing_choice, self.defer_choice):
+            choice.toggled.connect(self.update_emulator_choice)
+        self.exe.textChanged.connect(self.emulator_path_changed)
+        self.update_emulator_choice()
         _, card = self.card(layout, "IPL confirmation", "IPL")
         self.confirm_ipl = checked("Confirm before starting an IPL (recommended)",
                                    self.settings.get("confirm_ipl", True))
@@ -678,7 +697,7 @@ class SetupWizard(QWizard):
         QWizard#setupWizard, QWizard#setupWizard QWizardPage {{
             background: {t.bg}; color: {t.text};
         }}
-        QWizard#setupWizard QLabel, QWizard#setupWizard QCheckBox {{
+        QWizard#setupWizard QLabel, QWizard#setupWizard QCheckBox, QWizard#setupWizard QRadioButton {{
             font-size: 11pt; color: {t.text}; background: transparent;
         }}
         QWizard#setupWizard QLabel#setupHeading {{
@@ -817,14 +836,38 @@ class SetupWizard(QWizard):
             roots.append(path)
         return roots
 
+    def build_requested(self):
+        return updater.supported() and self.build_now.isChecked()
+
+    def emulator_path_changed(self, value):
+        if value.strip() and not self.existing_choice.isChecked():
+            self.existing_choice.setChecked(True)
+
+    def update_emulator_choice(self, *_):
+        existing = self.existing_choice.isChecked()
+        self.exe_row.setVisible(existing)
+        self.follow_upstream.setVisible(existing and updater.supported())
+        if existing:
+            hint = ("Select an existing executable file, often crates/target/release/solstice "
+                    "in a Solstice checkout, rather than its source directory.")
+        elif self.build_requested():
+            hint = ("After Save and open, we'll check Git, Rust/Cargo and the C compiler and offer to "
+                    "install any missing prerequisites with your permission. Then we'll download and "
+                    "compile Solstice, show the live build log and configure the resulting executable. "
+                    "Internet access is required; compilation may take several minutes.")
+        else:
+            hint = ("No emulator will be downloaded or built. You can configure it later; creating a "
+                    "blank VM or starting a guest requires a working Solstice executable.")
+        self.build_choice_hint.setText(hint)
+
     def executable(self):
+        if not self.existing_choice.isChecked():
+            return ""
         value = self.exe.text().strip()
         expanded = str(Path(value).expanduser()) if value else ""
         found = shutil.which(expanded) if expanded else None
         candidate = str(Path(found or expanded).resolve()) if expanded else ""
-        if not candidate and self.follow_upstream.isChecked():
-            return ""
-        if not core.is_executable(candidate):
+        if not candidate or not core.is_executable(candidate):
             raise ValueError("Select an existing executable Solstice binary.")
         return candidate
 
@@ -835,10 +878,14 @@ class SetupWizard(QWizard):
     def proposed_settings(self):
         vmroot, mediaroot = self.directories()
         terminal, tterm, profiles = self.console_settings.configuration()
+        executable = self.executable()
+        follow = self.follow_upstream.isChecked() if executable else self.build_requested()
+        # Deferring the first build must not trigger a silent automatic download.
+        auto_update = self.settings["auto_update"] if executable or follow else False
         return dict(self.settings, vm_root=str(vmroot), media_root=str(mediaroot),
-                    solstice=self.executable(), terminal=terminal, tterm=tterm,
+                    solstice=executable, terminal=terminal, tterm=tterm,
                     terminal_profiles=profiles, plain_telnet=self.console_settings.plain_configuration(),
-                    follow_upstream=self.follow_upstream.isChecked(),
+                    follow_upstream=follow, auto_update=auto_update,
                     confirm_ipl=self.confirm_ipl.isChecked())
 
     def validateCurrentPage(self):
@@ -867,7 +914,10 @@ class SetupWizard(QWizard):
                 "storage": ["VM directory: " + str(roots[0]),
                             "Existing VMs found: " + str(len(core.list_vms(roots[0]))),
                             "Media directory: " + str(roots[1])],
-                "emulator": ["Solstice executable: " + s["solstice"],
+                "emulator": ["Solstice executable: " + (s["solstice"] or "Not configured"),
+                             "Emulator setup: " + ("Download and build after setup" if self.build_requested()
+                                                  else "Use selected executable" if s["solstice"]
+                                                  else "Configure later"),
                              "Confirm IPL: " + ("Yes" if s["confirm_ipl"] else "No")],
                 "terminal": ["Terminal: " + (s["terminal"]["name"] or "Not configured"),
                              "Launch command: " + terminal_command,
@@ -934,6 +984,119 @@ class Worker(QThread):
         except Exception as exc:
             self.result = None
             self.failure = str(exc)
+
+
+class BuildPrerequisiteDialog(QDialog):
+    """Check in a worker; authorize distro packages separately from the emulator build."""
+    def __init__(self, parent, path):
+        super().__init__(parent)
+        self.setWindowTitle("Solstice build prerequisites")
+        self.resize(760, 480)
+        self.path = path
+        self.worker = None
+        self.report = None
+        self.log = None
+        layout = QVBoxLayout(self)
+        self.status = QLabel("Checking Git, Rust/Cargo and the C compiler…")
+        self.status.setWordWrap(True)
+        self.status.setTextFormat(Qt.TextFormat.PlainText)
+        layout.addWidget(self.status)
+        self.output = QPlainTextEdit()
+        self.output.setReadOnly(True)
+        layout.addWidget(self.output, 1)
+        buttons = QHBoxLayout()
+        self.install_button = QPushButton("Install missing packages")
+        self.install_button.clicked.connect(self.install)
+        self.copy_button = QPushButton("Copy terminal command")
+        self.copy_button.clicked.connect(lambda: QApplication.clipboard().setText(self.report.command))
+        self.retry_button = QPushButton("Check again")
+        self.retry_button.clicked.connect(self.check)
+        self.skip_button = QPushButton("Not now")
+        self.skip_button.setDefault(True)
+        self.skip_button.clicked.connect(self.reject)
+        for button in (self.install_button, self.copy_button, self.retry_button, self.skip_button):
+            buttons.addWidget(button)
+        layout.addLayout(buttons)
+        self.timer = QTimer(self)
+        self.timer.setInterval(750)
+        self.timer.timeout.connect(self.refresh_log)
+        self.set_busy(True)
+        QTimer.singleShot(0, self.check)
+
+    def set_busy(self, busy):
+        self.install_button.setEnabled(not busy and self.report is not None and self.report.can_install)
+        self.copy_button.setEnabled(not busy and self.report is not None and bool(self.report.command))
+        self.retry_button.setEnabled(not busy)
+        self.skip_button.setEnabled(not busy)
+
+    def start(self, fn):
+        if self.worker is not None:
+            return
+        self.set_busy(True)
+        self.worker = Worker(fn, self)
+        self.worker.finished.connect(self.check_finished)
+        self.worker.start()
+
+    def check(self):
+        self.timer.stop()
+        self.log = None
+        self.status.setText("Checking build prerequisites…")
+        self.start(prerequisites.check)
+
+    def install(self):
+        if self.worker is not None or self.report is None or not self.report.can_install:
+            return
+        packages = self.report.missing
+        # Only the displayed, fixed distro packages are elevated, via Polkit.
+        message = ("Install these Ubuntu/Debian packages using your system package manager?\n\n"
+                   + ", ".join(packages)
+                   + "\n\nAdministrator authorization is required. These are system-wide packages. No Solstice or VM files will be changed.")
+        if not yes(self, message):
+            return
+        self.log = updater.root_for(self.path) / "logs" / f"prerequisites-{time.time_ns()}.log"
+        log = self.log
+        self.status.setText("Installing approved packages — respond to the system authorization prompt…")
+        self.timer.start()
+        self.start(lambda: prerequisites.install(packages, log))
+
+    def refresh_log(self):
+        if self.log is not None and self.log.is_file():
+            try:
+                self.output.setPlainText(updater.log_tail(self.log))
+                self.output.moveCursor(QTextCursor.MoveOperation.End)
+            except OSError:
+                pass
+
+    def check_finished(self):
+        worker = self.worker
+        worker.wait()
+        self.worker = None
+        self.timer.stop()
+        self.refresh_log()
+        worker.deleteLater()
+        if worker.failure:
+            self.status.setText("Prerequisite check or installation did not complete. Check again or choose Not now.")
+            self.output.appendPlainText(worker.failure)
+            self.set_busy(False)
+            return
+        self.report = worker.result
+        if self.report.ready:
+            self.accept()
+            return
+        self.status.setText("Solstice needs the following build prerequisites before it can be compiled.")
+        details = "\n\n".join(self.report.details)
+        if self.report.command:
+            details += "\n\nTerminal alternative:\n" + self.report.command
+        if not self.report.can_install:
+            details += "\n\nAutomatic package installation is unavailable on this host."
+        details += ("\n\nIf the distro Rust is too old or a Rustup toolchain is missing, install a "
+                    "current stable Rust toolchain for this user, then select Check again.")
+        self.output.setPlainText(details)
+        self.set_busy(False)
+
+    def reject(self):
+        if self.worker is None and self.skip_button.isEnabled():
+            super().reject()
 
 
 class UpstreamWorker(Worker):
@@ -1015,20 +1178,46 @@ class UpdateLogDialog(QDialog):
             QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.path)))
 
 
+def approve_tap_activation(parent, name):
+    plan = net.activation_plan(name)
+    if yes(parent, f"Activate the existing NetworkManager profile for {name}?\n\n"
+           "This applies the profile's saved network settings immediately, independently of VM changes. "
+           "No profile will be recreated or edited. Administrator authorization may be requested.\n\n"
+           + net.command_preview(plan.commands)):
+        return plan
+    return None
+
+
+def execute_tap_plan(plan):
+    if isinstance(plan, net.TapActivation):
+        return net.activate_tap(plan)
+    n, b, commands, persistent = plan
+    return net.create_tap(n, b, commands, persistent=persistent)
+
+
+def tap_plan_name(plan):
+    return plan.name if isinstance(plan, net.TapActivation) else plan[0]
+
+
 def tap_creation_plan(parent, required="", reserved=()):
     if not sys.platform.startswith("linux"):
         QMessageBox.information(parent, "Host network", "TAP creation is available on Linux only.")
         return None
     inventory = net.links()
-    d = Form(parent, "Host networking — create TAP")
+    profiles = net.inactive_tap_profiles(inventory)
+    if required in profiles:
+        return approve_tap_activation(parent, required)
+    d = Form(parent, "Host networking — create or reuse TAP")
     summary = "\n".join(f"{link.name}: {link.kind}, {'up' if link.up else 'down'}"
                         + (f", bridge {link.master}" if link.master else "")
                         for link in sorted(inventory.values(), key=lambda x: x.name))
+    if profiles:
+        summary += "\n" + "\n".join(f"{name}: inactive TAP profile" for name in sorted(profiles))
     view = viewer()
     view.setPlainText(summary)
     view.setMaximumHeight(150)
     d.row("Host interfaces", view)
-    name = d.row("New TAP name", QLineEdit(required if required and required not in inventory else net.suggest_tap(inventory, reserved)))
+    name = d.row("New TAP name", QLineEdit(required if required and required not in inventory else net.suggest_tap(inventory, [*reserved, *profiles])))
     bridges = sorted(link.name for link in inventory.values() if link.kind == "bridge")
     bridge = d.row("Attach to existing bridge", combo(["No bridge (isolated)", *bridges]))
     mode = d.row("Lifetime", combo(["Persistent — NetworkManager", "Temporary — until reboot"]))
@@ -1046,6 +1235,8 @@ def tap_creation_plan(parent, required="", reserved=()):
     if not d.run():
         return None
     n = name.text().strip()
+    if n in profiles:
+        return approve_tap_activation(parent, n)
     b = bridge.currentText() if bridge.currentIndex() > 0 else ""
     persistent = mode.currentIndex() == 0
     commands = net.creation_commands(n, b, persistent=persistent)
@@ -1071,15 +1262,14 @@ class TapProgress(QDialog):
     """Keep the nested hardware editor responsive during Polkit authentication."""
     def __init__(self, parent, plan):
         super().__init__(parent)
-        self.setWindowTitle("Creating host TAP")
+        self.setWindowTitle("Activating host TAP" if isinstance(plan, net.TapActivation) else "Creating host TAP")
         self.setWindowFlag(Qt.WindowType.WindowCloseButtonHint, False)
         layout = QVBoxLayout(self)
         layout.addWidget(QLabel("Complete the administrator authorization if requested."))
         progress = QProgressBar()
         progress.setRange(0, 0)
         layout.addWidget(progress)
-        n, b, commands, persistent = plan
-        self.worker = Worker(lambda: net.create_tap(n, b, commands, persistent=persistent), self)
+        self.worker = Worker(lambda: execute_tap_plan(plan), self)
         self.worker.finished.connect(self.complete)
         self.completed = False
 
@@ -2314,14 +2504,15 @@ def select_console_display(parent, displays):
     return displays[labels.index(label)] if ok else None
 
 
-def tap_choices(current="", inventory=None):
+def tap_choices(current="", inventory=None, profiles=None):
     """Discover actual TAP devices while retaining custom/disconnected names."""
     if inventory is None:
         try:
             inventory = net.links()
         except OSError:
             inventory = {}
-    choices = ["", *sorted(name for name, link in inventory.items() if link.kind == "tap")]
+    profiles = {} if profiles is None else profiles
+    choices = ["", *sorted({name for name, link in inventory.items() if link.kind == "tap"} | set(profiles))]
     if current and current not in choices:
         choices.append(current)
     return choices
@@ -3684,7 +3875,8 @@ class HardwareDialog(QDialog):
         except OSError:
             inventory = {}
         previous = current.get("tap", "")
-        taps = tap_choices(previous, inventory)
+        profiles = net.inactive_tap_profiles(inventory)
+        taps = tap_choices(previous, inventory, profiles)
         tap_row = QWidget()
         tap_layout = QHBoxLayout(tap_row)
         tap_layout.setContentsMargins(0, 0, 0, 0)
@@ -3697,6 +3889,8 @@ class HardwareDialog(QDialog):
         create_tap_button = QPushButton("Create TAP…")
         create_tap_button.setEnabled(sys.platform.startswith("linux"))
         tap_layout.addWidget(create_tap_button)
+        activate_tap_button = QPushButton("Activate TAP…")
+        tap_layout.addWidget(activate_tap_button)
         d.row("Host TAP interface", tap_row)
         tap_editable = sys.platform != "darwin" and not current.get("mode")
         d.form.setRowVisible(tap_row, tap_editable)
@@ -3734,11 +3928,19 @@ class HardwareDialog(QDialog):
                 message = f"Existing TAP — {'up' if link.up else 'down'}, bridge: {link.master or 'none'}."
             elif link:
                 message = "This name exists but is not a TAP interface."
+            elif name in profiles:
+                message = "Inactive NetworkManager TAP profile — activate it before connecting."
+                if len(profiles[name]) != 1:
+                    message += " Multiple matching profiles; resolve the ambiguity in NetworkManager."
             else:
                 message = "TAP not detected. Use Create TAP or Host Network before connecting."
+            activate_tap_button.setEnabled(tap_editable and len(profiles.get(name, [])) == 1)
             wire = {"tap": name} if tap_editable else {}
             if tap_editable:
-                message += " VM fields are staged. The separate Create TAP action changes the host immediately."
+                count = sum(link.kind == "tap" for link in inventory.values())
+                message += f" Detected {count} host TAP interface{'s' if count != 1 else ''}."
+                message += f" {len(profiles)} inactive TAP profile(s)."
+                message += " VM fields are staged. Create/Activate TAP changes the host immediately."
             else:
                 message = "The existing host wire declaration is preserved."
             if wire_mode is not None:
@@ -3757,36 +3959,56 @@ class HardwareDialog(QDialog):
                 fields["code"] = code.currentText()
             preview.setPlainText("[lan]\n" + "\n".join(f"{key} = {json.dumps(value)}" for key, value in fields.items()))
             d.buttons.button(QDialogButtonBox.StandardButton.Ok).setEnabled(bool(adapter.currentText().strip()))
-        def create_here():
-            try:
-                requested = tap.currentText().strip()
-                plan = tap_creation_plan(d, requested if requested not in inventory else "", tap_reserved_names(self.edit.vm_root))
-                if plan is None:
-                    return
-                result = TapProgress(d, plan).run()
-                inventory.clear()
-                inventory.update(net.links())
-                tap.clear()
-                tap.addItems(["", *sorted(name for name, link in inventory.items() if link.kind == "tap")])
-                tap.setCurrentText(plan[0])
-                update()
-                QMessageBox.information(d, "Host TAP created", result + "\n\nApply the VM hardware changes separately.")
-            except Exception as exc:
-                error(d, exc)
+        def populate_taps(current_name):
+            tap.clear()
+            tap.addItems(tap_choices(current_name, inventory, profiles))
+            for i in range(tap.count()):
+                name = tap.itemText(i)
+                if name in profiles:
+                    tap.setItemData(i, "Inactive NetworkManager TAP profile", Qt.ItemDataRole.ToolTipRole)
+                elif name in inventory:
+                    tap.setItemData(i, "Existing TAP device", Qt.ItemDataRole.ToolTipRole)
+            tap.setCurrentText(current_name)
+            update()
+
         def reload_taps():
             try:
                 current_name = tap.currentText()
                 discovered = net.links()
+                discovered_profiles = net.inactive_tap_profiles(discovered)
                 inventory.clear()
                 inventory.update(discovered)
-                tap.clear()
-                tap.addItems(tap_choices(current_name, inventory))
-                tap.setCurrentText(current_name)
-                update()
+                profiles.clear()
+                profiles.update(discovered_profiles)
+                populate_taps(current_name)
             except OSError as exc:
                 error(d, exc)
+
+        def run_plan(plan):
+            if plan is None:
+                return
+            result = TapProgress(d, plan).run()
+            tap.setCurrentText(tap_plan_name(plan))
+            reload_taps()
+            QMessageBox.information(d, "Host TAP ready", result + "\n\nApply the VM hardware changes separately.")
+
+        def activate_here():
+            try:
+                run_plan(approve_tap_activation(d, tap.currentText().strip()))
+            except Exception as exc:
+                error(d, exc)
+
+        def create_here():
+            try:
+                requested = tap.currentText().strip()
+                plan = tap_creation_plan(d, requested if requested not in inventory else "", tap_reserved_names(self.edit.vm_root))
+                run_plan(plan)
+            except Exception as exc:
+                error(d, exc)
+
         refresh_taps.clicked.connect(reload_taps)
         create_tap_button.clicked.connect(create_here)
+        activate_tap_button.clicked.connect(activate_here)
         adapter.currentTextChanged.connect(update)
         code.currentTextChanged.connect(update)
         tap.currentTextChanged.connect(update)
@@ -3795,7 +4017,7 @@ class HardwareDialog(QDialog):
             wire_mode.currentTextChanged.connect(update)
             for field in vmnet_inputs.values():
                 field.textChanged.connect(update)
-        update()
+        populate_taps(previous)
         def apply():
             before, firmware = self.edit.text, self.edit.firmware.copy()
             try:
@@ -3804,6 +4026,11 @@ class HardwareDialog(QDialog):
                     net.tap_name(name)
                     if name in inventory and inventory[name].kind != "tap":
                         raise ValueError("Selected host interface is not a TAP")
+                    if name in profiles:
+                        plan = approve_tap_activation(d, name)
+                        if plan is None:
+                            return  # Keep dialog open; no host or VM change.
+                        run_plan(plan)
                 kind = adapter.currentText().strip()
                 if not kind:
                     raise ValueError("Enter an adapter type")
@@ -5840,7 +6067,7 @@ class Manager(QMainWindow):
         font.setBold(True)
         self.update_status.setFont(font)
         self.update_button = QPushButton("Check for updates")
-        self.update_button.clicked.connect(lambda: self.update_upstream(force=True))
+        self.update_button.clicked.connect(self.request_upstream_update)
         self.update_button.setEnabled(updater.supported())
         self.rollback_button = QPushButton("Rollback")
         self.rollback_button.clicked.connect(self.rollback_upstream)
@@ -6191,12 +6418,40 @@ class Manager(QMainWindow):
         if (x, y) != (frame.left(), frame.top()):
             self.move(x, y)
 
+    def request_upstream_update(self):
+        if updater.active_executable(self.path) is None:
+            self.start_setup_build()
+        else:
+            self.update_upstream(force=True)
+
+    def check_build_prerequisites(self):
+        return BuildPrerequisiteDialog(self, self.path).exec() == QDialog.DialogCode.Accepted
+
+    def start_setup_build(self):
+        """Check prerequisites before a user-requested first managed build."""
+        if not updater.supported():
+            return
+        if self.update_worker is None:
+            if not self.check_build_prerequisites():
+                self._create_after_build = False
+                self.set_update_status("Build deferred — check prerequisites and try again")
+                return
+            settings = core.load_settings(self.path)
+            if not core.is_executable(settings["solstice"]) and not settings["follow_upstream"]:
+                settings["follow_upstream"] = True
+                core.save_settings(self.path, settings)
+            self.update_upstream(force=True)
+        self.open_update_logs()
+
     def update_upstream(self, force=False):
         if self.update_worker is not None or not updater.supported():
             return
         settings = core.load_settings(self.path)
         if not force and not (settings["auto_update"] and settings["follow_upstream"]):
             self.set_update_status("Automatic updates disabled or custom default selected")
+            return
+        if not force and not core.is_executable(settings["solstice"]):
+            self.set_update_status("Emulator not configured — choose Create or Check for updates to build it")
             return
         self.update_started = time.monotonic()
         self.update_log_path = None
@@ -7443,9 +7698,7 @@ class Manager(QMainWindow):
                         build = self.build()
                         if not core.is_executable(build[1]):
                             self._create_after_build = True
-                            if self.update_worker is None:
-                                self.update_upstream(force=True)
-                            self.open_update_logs()
+                            self.start_setup_build()
                             return
                 else:
                     return
@@ -7546,9 +7799,8 @@ class Manager(QMainWindow):
         plan = tap_creation_plan(self, required, tap_reserved_names(self.root()))
         if plan is None:
             return
-        n, b, commands, persistent = plan
-        self.job("Create host TAP", lambda: net.create_tap(n, b, commands, persistent=persistent),
-                 lambda result: QMessageBox.information(self, "Host TAP created", str(result)
+        self.job("Prepare host TAP", lambda: execute_tap_plan(plan),
+                 lambda result: QMessageBox.information(self, "Host TAP ready", str(result)
                  + "\n\nYou can now retry the IPL. VM hardware settings have not changed."))
 
     def health(self, *_):
@@ -8396,8 +8648,11 @@ class Manager(QMainWindow):
             update_activity_controls(activity_on.isChecked())
             result = d.exec()
             if result == 2:
-                if SetupWizard(self.path, self).exec() == QDialog.DialogCode.Accepted:
+                wizard = SetupWizard(self.path, self)
+                if wizard.exec() == QDialog.DialogCode.Accepted:
                     self.refresh()
+                    if wizard.build_requested():
+                        self.start_setup_build()
                 return
             if result != QDialog.DialogCode.Accepted:
                 return
@@ -8494,16 +8749,19 @@ def main():
     app.setDesktopFileName("solstice-vm-manager")
     app.setWindowIcon(QIcon(str(Path(__file__).resolve().with_name("solstice-manager.svg"))))
     path = args.config.expanduser()
+    build_after_setup = False
     if args.setup or setup_needed(path):
         try:
-            if SetupWizard(path).exec() != QDialog.DialogCode.Accepted:
+            wizard = SetupWizard(path)
+            if wizard.exec() != QDialog.DialogCode.Accepted:
                 return 0
+            build_after_setup = wizard.build_requested()
         except (OSError, ValueError) as exc:
             error(None, exc)
             return 1
     window = Manager(path)
     window.show()
-    QTimer.singleShot(0, window.update_upstream)
+    QTimer.singleShot(0, window.start_setup_build if build_after_setup else window.update_upstream)
     return app.exec()
 
 

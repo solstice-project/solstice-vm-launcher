@@ -16,6 +16,7 @@ import time
 from uuid import uuid4
 
 import solstice_builds as build_info
+import solstice_prerequisites as prerequisites
 
 UPSTREAM = build_info.UPSTREAM
 SHA = re.compile(r"[0-9a-f]{40}")
@@ -89,6 +90,11 @@ def _command(args, log, *, cwd=None, env=None, timeout=120, capture=False):
     rustup_bin = Path.home() / ".cargo" / "bin"
     if not shutil.which("cargo", path=environ.get("PATH")) and (rustup_bin / "cargo").is_file():
         environ["PATH"] = str(rustup_bin) + os.pathsep + environ.get("PATH", "")
+    if args[0] == "cargo":
+        rust_env, detail = prerequisites.rust_environment()
+        if rust_env is None:
+            raise RuntimeError("No working Rust/Cargo toolchain. " + detail)
+        environ["PATH"] = rust_env["PATH"]
     environ.update(env or {})
     log.write("$ " + " ".join(map(str, args)) + "\n")
     log.flush()
