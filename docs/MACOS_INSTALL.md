@@ -114,7 +114,7 @@ cd solstice-vm-launcher
 solstice-vm-manager
 ```
 
-If PATH was just configured, open a new terminal or run `export PATH="$PATH:$HOME/.local/bin"` in the current terminal. Alternatively, launch with `~/.local/bin/solstice-vm-manager` or `.venv/bin/python launch.py` from the checkout. For an existing installation, rerun `./install.sh` or `solstice-vm-manager --repair` to install missing GUI dependencies without recreating the environment. Open `~/Applications/Solstice VM Manager.app` from Finder, Spotlight or the Dock. Keep the checkout in place. See [bundle verification and repair](MAC_bundle.md).
+If PATH was just configured, open a new terminal or run `export PATH="$PATH:$HOME/.local/bin"` in the current terminal. Alternatively, launch with `~/.local/bin/solstice-vm-manager` or `.venv/bin/python launch.py` from the checkout. For an existing installation, rerun `./install.sh` or `solstice-vm-manager --repair` to install missing GUI dependencies without recreating the environment. Open `~/Applications/Solstice VM Manager.app` from Finder, Spotlight or the Dock. Keep the checkout in place. The installer also installs the macOS-only Cocoa bridge for the native menu name and application icon. If the launcher still appears as Python, rerun repair and restart it; the GUI remains usable if native branding is unavailable. See [bundle verification and repair](MAC_bundle.md).
 
 In Settings, use the existing/manual emulator executable
 `~/src/solstice/crates/target/release/solstice` (expand the home directory

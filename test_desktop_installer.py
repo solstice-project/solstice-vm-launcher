@@ -49,6 +49,20 @@ class DesktopInstallerTests(unittest.TestCase):
         self.assertFalse(any(cmd[1:3] == ["-m", "venv"] for cmd in commands))
         self.assertFalse(any("--upgrade" in cmd for cmd in commands))
 
+    def test_macos_installer_verifies_native_bridge(self):
+        self.make_env()
+        with patch.object(installer.sys, "platform", "darwin"), \
+             patch.object(installer.subprocess, "run", side_effect=self.runner) as run:
+            installer.ensure_environment(self.root)
+        self.assertIn("import Foundation, AppKit", run.call_args.args[0][-1])
+
+    def test_linux_installer_does_not_import_native_bridge(self):
+        self.make_env()
+        with patch.object(installer.sys, "platform", "linux"), \
+             patch.object(installer.subprocess, "run", side_effect=self.runner) as run:
+            installer.ensure_environment(self.root)
+        self.assertNotIn("Foundation", run.call_args.args[0][-1])
+
     def test_wrong_prefix_blocks_pip(self):
         self.make_env()
         with patch.object(installer.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, "/usr\n", "")) as run:
