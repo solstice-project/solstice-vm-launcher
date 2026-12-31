@@ -13,6 +13,12 @@ import sys
 import time
 import tomllib
 
+import solstice_macos_identity as mac_identity
+
+# Must precede Qt imports: Cocoa can cache the process name during startup.
+if __name__ == "__main__":
+    mac_identity.brand_process()
+
 from PySide6.QtCore import QByteArray, QSize, Qt, QThread, QTimer, QUrl, Signal, QRectF, QSettings
 from PySide6.QtGui import QAction, QActionGroup, QBrush, QColor, QDesktopServices, QTextCursor, QIcon, QPainter, QFontMetricsF
 from PySide6.QtWidgets import (
@@ -8749,11 +8755,14 @@ def main():
     parser.add_argument("--ui-v2", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     # Stable ID for X11 window grouping and Wayland desktop-file matching.
+    if sys.platform == "darwin":
+        QApplication.setApplicationDisplayName(mac_identity.APP_NAME)
     app = QApplication(["solstice-vm-manager"])
     app.setApplicationName("solstice-vm-manager")
     app.setApplicationDisplayName("Solstice VM Manager")
     app.setDesktopFileName("solstice-vm-manager")
     app.setWindowIcon(QIcon(str(Path(__file__).resolve().with_name("solstice-manager.svg"))))
+    mac_identity.apply_icon(Path(__file__).resolve().with_name("solstice-manager.icns"))
     path = args.config.expanduser()
     build_after_setup = False
     if args.setup or setup_needed(path):

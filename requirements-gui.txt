@@ -1,2 +1,4 @@
 PySide6>=6.6,<7
 pyte>=0.8.2,<0.9
+# Native process/menu branding (macOS only).
+pyobjc-framework-Cocoa>=10.3; sys_platform == "darwin"

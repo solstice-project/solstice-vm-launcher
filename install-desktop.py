@@ -70,7 +70,10 @@ def ensure_environment(root):
                               "-r", str(requirements)], check=True)
     except (OSError, subprocess.CalledProcessError) as exc:
         raise SystemExit("GUI dependency installation failed. Check the pip output and network access, then retry.") from exc
-    check = subprocess.run([str(python), "-c", "import PySide6.QtWidgets; from pyte import Screen, ByteStream"],
+    imports = "import PySide6.QtWidgets; from pyte import Screen, ByteStream"
+    if sys.platform == "darwin":
+        imports += "; import Foundation, AppKit"
+    check = subprocess.run([str(python), "-c", imports],
                            capture_output=True, text=True)
     if check.returncode:
         raise SystemExit("GUI dependencies could not be imported:\n" + check.stderr)
